@@ -25,6 +25,7 @@ Nothing left from the original 18-idea list. Add new ideas here.
 - Narrow window: the "33°" in the 4-day forecast looked clipped in the preview at a small width; not investigated (may affect all themes).
 - In Retro Terminal and Paper Almanac the Theme selector can overlap the "Home" label on the hero at narrow widths.
 - Themes rely on attribute selectors over Tailwind class names (see `docs/DECISIONS.md`), so they are fragile to component class changes.
+- Stale-refresh store logic has no automated test (no jsdom or testing-library installed). It was checked in the browser with a mocked API: stale locations are refreshed one at a time in order, fresh ones are skipped, and a failed refresh keeps the saved data. A bug where a later successful refresh cleared the "could not be updated" banner was found and fixed on 2026-12-03 (`load(keepError)` in `store.tsx`); re-checked in the browser with the failing location first, middle and last, and with no failure.
 - Adaptive Weather: the day-fair, rain, storm and night skies were checked by forcing `data-sky` by hand, because live data only gave day-cloud while testing. The condition-to-sky mapping (`skyFor`) has no unit test yet.
 - High Contrast: checked at 1280px wide; it looks cramped in a ~535px pane (large type). Not audited with a contrast checker or a screen reader, so the WCAG AAA claim is unverified.
 - Google Fonts: all theme fonts load up front (about 20 families). Could load per theme.
@@ -43,6 +44,7 @@ The same commit also holds changes the theme work did not make, which were alrea
 
 ## Recent changes
 
+- 2026-12-03: fixed the stale-refresh banner being cleared by a later successful refresh (uncommitted).
 - 2026-12-03: added `AGENTS.md`, `docs/STATUS.md`, `docs/DECISIONS.md`.
 - 2026-12-03: pushed the docs commit to `origin/fix/stale-weather`; disabled the `upstream` push URL.
 - 2026-12-03: committed the theme work together with the earlier weather/map changes (one commit, not pushed).

@@ -21,11 +21,13 @@ export function StoreProvider({ children }: ProviderProps) {
   const [refreshingId, setRefreshingId] = useState<number | null>(null);
   const [error, setError] = useState<unknown>(null);
 
-  const load = useCallback(async (): Promise<Location[]> => {
+  // `keepError` stops a successful reload from wiping an error that is still on screen, e.g. one
+  // location's failed automatic refresh while later locations are still being refreshed.
+  const load = useCallback(async (keepError = false): Promise<Location[]> => {
     try {
       const data = await listLocations();
       setLocations(data.locations);
-      setError(null);
+      if (!keepError) setError(null);
       return data.locations;
     } catch (err) {
       setError(err);
@@ -45,7 +47,7 @@ export function StoreProvider({ children }: ProviderProps) {
       );
       try {
         await refreshLocation(id);
-        await load();
+        await load(trigger === 'auto');
         logInteraction('location_refreshed', { locationId: id, trigger });
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Unknown error';
