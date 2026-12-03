@@ -1,10 +1,10 @@
 # Status
 
-Last updated: 2026-12-03 (all 18 themes built). Keep this short. Update it at the end of each work session.
+Last updated: 2026-12-03. Keep this short. Update it at the end of each work session.
 
 ## Where things are
 
-- Git branch: `main`, at `ec0391f` and pushed to `origin` (the fork). All work so far is committed and pushed; the working tree is clean. `fix/stale-weather` was merged (fast-forward) and deleted.
+- Git branch: `main`, pushed to `origin` (the fork) and confirmed against GitHub. All implementation work, including the stale-refresh banner fix (`ec0391f`), is committed. `fix/stale-weather` was merged (fast-forward) and deleted.
 
 ## Done
 
@@ -29,7 +29,7 @@ Nothing left from the original 18-idea list. Add new ideas here.
 - Adaptive Weather: the day-fair, rain, storm and night skies were checked by forcing `data-sky` by hand, because live data only gave day-cloud while testing. The condition-to-sky mapping (`skyFor`) has no unit test yet.
 - High Contrast: checked at 1280px wide; it looks cramped in a ~535px pane (large type). Not audited with a contrast checker or a screen reader, so the WCAG AAA claim is unverified.
 - Google Fonts: all theme fonts load up front (about 20 families). Could load per theme.
-- No ESLint/Prettier config or scripts, empty Husky pre-commit hook. `npm test` (26 tests) and the frontend type check passed after the last theme was added; the theme work itself has no automated tests.
+- No ESLint/Prettier config or scripts, empty Husky pre-commit hook. `npm test`: 26 passed, and `npx tsc --noEmit -p frontend` is clean (2026-12-03). The theme work itself has no automated tests. Sandboxed agents may see 4 API tests fail with `connect EACCES 127.0.0.1`; that is a sandbox limit on localhost connections, not a bug. Report it as "could not run in this sandbox".
 
 ## Weather and map work committed together with the themes
 
@@ -44,7 +44,7 @@ The same commit also holds changes the theme work did not make, which were alrea
 
 ## Recent changes
 
-- 2026-12-03: fixed the stale-refresh banner being cleared by a later successful refresh (uncommitted).
+- 2026-12-03: fixed the stale-refresh banner being cleared by a later successful refresh (`ec0391f`, committed).
 - 2026-12-03: added `AGENTS.md`, `docs/STATUS.md`, `docs/DECISIONS.md`.
 - 2026-12-03: pushed the docs commit to `origin/fix/stale-weather`; disabled the `upstream` push URL.
 - 2026-12-03: committed the theme work together with the earlier weather/map changes (one commit, `d98aafa`).
