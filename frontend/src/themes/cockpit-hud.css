@@ -1,0 +1,132 @@
+/* Theme: Cockpit HUD — dark gray instrument panel, aviation green and amber,
+   tabular monospace, thin bordered gauge panels with tick marks, dense */
+:root[data-theme='cockpit-hud'] {
+  color-scheme: dark;
+  font-size: 14px;
+  --app-background: #121517;
+  --ck-green: #3dff7a;
+  --ck-amber: #ffb000;
+  --ck-white: #e8eef0;
+  --ck-dim: rgba(232, 238, 240, 0.62);
+  --ck-panel: #1a1e21;
+  --ck-line: rgba(61, 255, 122, 0.35);
+}
+
+:root[data-theme='cockpit-hud'] body {
+  font-family: 'Share Tech Mono', ui-monospace, Consolas, monospace;
+  color: var(--ck-white);
+}
+
+[data-theme='cockpit-hud'] [class*='text-white/'] {
+  color: var(--ck-dim);
+}
+
+[data-theme='cockpit-hud'] h1 {
+  color: var(--ck-white);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-theme='cockpit-hud'] [class*='text-[6.5rem]'] {
+  color: var(--ck-green);
+  font-weight: 400;
+  text-shadow: 0 0 14px rgba(61, 255, 122, 0.45);
+}
+
+[data-theme='cockpit-hud'] [class*='uppercase'] {
+  color: var(--ck-amber);
+  letter-spacing: 0.16em;
+}
+
+[data-theme='cockpit-hud'] [class*='rounded']:not(.map-pin__dot) {
+  border-radius: 2px !important;
+}
+
+/* Gauge panels: flat, thin border, tick marks along the top edge. */
+[data-theme='cockpit-hud'] [class*='bg-white/['],
+[data-theme='cockpit-hud'] [class*='bg-white/1'],
+[data-theme='cockpit-hud'] [class*='bg-white/2'] {
+  background-color: var(--ck-panel);
+  border-color: var(--ck-line);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-theme='cockpit-hud'] section[class*='bg-white/['] {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--ck-line) 0 1px,
+    transparent 1px 10px
+  );
+  background-size: 100% 5px;
+  background-repeat: no-repeat;
+  background-position: top left;
+}
+
+[data-theme='cockpit-hud'] [class*='bg-white/['][class*='hover:']:hover {
+  background-color: #232a2e;
+  border-color: var(--ck-green);
+}
+
+[data-theme='cockpit-hud'] [class*='bg-white/20'] {
+  background-color: rgba(61, 255, 122, 0.12);
+  border-color: var(--ck-green);
+}
+
+[data-theme='cockpit-hud'] [class*='bg-white/10'],
+[data-theme='cockpit-hud'] [class*='bg-white/15'] {
+  background-color: rgba(232, 238, 240, 0.14);
+  box-shadow: none;
+}
+
+[data-theme='cockpit-hud'] [class*='border-white'] {
+  border-color: var(--ck-line);
+}
+
+[data-theme='cockpit-hud'] aside[class] {
+  background-color: #0d1012;
+  border-color: var(--ck-line);
+}
+
+[data-theme='cockpit-hud'] [class*='bg-white/90'] {
+  background-color: var(--ck-green);
+  color: #06210f;
+}
+
+[data-theme='cockpit-hud'] [class*='bg-white/90']:hover {
+  background-color: var(--ck-amber);
+}
+
+[data-theme='cockpit-hud'] button:focus-visible,
+[data-theme='cockpit-hud'] input:focus-visible {
+  --tw-ring-color: var(--ck-amber);
+}
+
+[data-theme='cockpit-hud'] .leaflet-container {
+  background: #0d1012;
+}
+
+[data-theme='cockpit-hud'] .leaflet-tile-pane {
+  filter: invert(1) grayscale(1) brightness(0.62) contrast(1.15);
+}
+
+[data-theme='cockpit-hud'] .map-pin--selected .map-pin__dot {
+  background: var(--ck-green);
+}
+
+[data-theme='cockpit-hud'] .leaflet-tooltip.map-label {
+  background: #0d1012;
+  border-radius: 2px;
+  border-color: var(--ck-line);
+}
+
+[data-theme='cockpit-hud'] .map-label--selected {
+  border-color: var(--ck-amber) !important;
+}
+
+[data-theme='cockpit-hud'] ::-webkit-scrollbar-thumb {
+  background: var(--ck-line);
+  border-radius: 0;
+}

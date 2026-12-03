@@ -1,0 +1,133 @@
+/* Theme: Nordic Frost — ice blue, pale gray and white with muted pine
+   green, light humanist sans, faint-bordered cards, generous whitespace,
+   airy */
+:root[data-theme='nordic-frost'] {
+  color-scheme: light;
+  --app-background:
+    radial-gradient(80% 50% at 50% 0%, rgba(255, 255, 255, 0.9) 0%, transparent 70%),
+    linear-gradient(180deg, #e6eff5 0%, #dde8ef 55%, #d3e0e9 100%);
+  --nf-ink: #22333f;
+  --nf-soft: rgba(34, 51, 63, 0.68);
+  --nf-faint: rgba(34, 51, 63, 0.48);
+  --nf-card: rgba(255, 255, 255, 0.7);
+  --nf-line: rgba(90, 125, 150, 0.2);
+  --nf-pine: #3f6b5b;
+  --nf-ice: #7fb3d5;
+}
+
+:root[data-theme='nordic-frost'] body {
+  font-family: 'DM Sans', 'Figtree', ui-sans-serif, system-ui, sans-serif;
+  color: var(--nf-ink);
+}
+
+[data-theme='nordic-frost'] [class*='text-white'] {
+  color: var(--nf-ink);
+}
+
+[data-theme='nordic-frost'] [class*='text-white/'] {
+  color: var(--nf-soft);
+}
+
+[data-theme='nordic-frost'] [class*='text-white/4'],
+[data-theme='nordic-frost'] [class*='text-white/5'] {
+  color: var(--nf-faint);
+}
+
+[data-theme='nordic-frost'] [class*='text-[6.5rem]'] {
+  font-weight: 200;
+  letter-spacing: -0.04em;
+}
+
+[data-theme='nordic-frost'] h1 {
+  font-weight: 300;
+  letter-spacing: 0.01em;
+}
+
+[data-theme='nordic-frost'] [class*='uppercase'] {
+  color: var(--nf-pine);
+  font-weight: 500;
+}
+
+[data-theme='nordic-frost'] [class*='bg-white/['],
+[data-theme='nordic-frost'] [class*='bg-white/1'],
+[data-theme='nordic-frost'] [class*='bg-white/2'] {
+  background-color: var(--nf-card);
+  border-color: var(--nf-line);
+  box-shadow: none;
+}
+
+[data-theme='nordic-frost'] [class*='rounded-2xl'] {
+  border-radius: 1rem !important;
+}
+
+[data-theme='nordic-frost'] [class*='bg-white/['][class*='hover:']:hover {
+  background-color: rgba(255, 255, 255, 0.95);
+}
+
+[data-theme='nordic-frost'] [class*='bg-white/20'] {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-color: var(--nf-ice);
+}
+
+[data-theme='nordic-frost'] [class*='border-white'] {
+  border-color: var(--nf-line);
+}
+
+[data-theme='nordic-frost'] [class*='bg-white/10'],
+[data-theme='nordic-frost'] [class*='bg-white/15'] {
+  background-color: rgba(90, 125, 150, 0.14);
+  box-shadow: none;
+}
+
+[data-theme='nordic-frost'] :not(aside)[class*='bg-black/'] {
+  background-color: rgba(90, 125, 150, 0.14);
+}
+
+[data-theme='nordic-frost'] aside[class] {
+  background-color: rgba(255, 255, 255, 0.45);
+  border-color: var(--nf-line);
+}
+
+[data-theme='nordic-frost'] input::placeholder {
+  color: var(--nf-faint);
+}
+
+[data-theme='nordic-frost'] [class*='bg-white/90'] {
+  background-color: var(--nf-pine);
+  color: #f2f8f5;
+}
+
+[data-theme='nordic-frost'] [class*='bg-white/90']:hover {
+  background-color: #325548;
+}
+
+[data-theme='nordic-frost'] button:focus-visible,
+[data-theme='nordic-frost'] input:focus-visible {
+  --tw-ring-color: var(--nf-ice);
+}
+
+[data-theme='nordic-frost'] .leaflet-container {
+  background: #dbe7ee;
+}
+
+[data-theme='nordic-frost'] .leaflet-tile-pane {
+  filter: saturate(0.45) brightness(1.04) hue-rotate(160deg) sepia(0.12);
+}
+
+[data-theme='nordic-frost'] .leaflet-tooltip.map-label {
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--nf-ink);
+  border-color: var(--nf-line);
+}
+
+[data-theme='nordic-frost'] .map-pin--selected .map-pin__dot {
+  background: var(--nf-pine);
+}
+
+[data-theme='nordic-frost'] .map-label--selected {
+  border-color: var(--nf-pine) !important;
+}
+
+[data-theme='nordic-frost'] ::-webkit-scrollbar-thumb {
+  background: rgba(90, 125, 150, 0.35);
+}

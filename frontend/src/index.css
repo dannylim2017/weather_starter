@@ -8,12 +8,18 @@ body,
   height: 100%;
 }
 
-body {
-  @apply text-white antialiased;
-  background:
+:root,
+:root[data-theme='apple'] {
+  color-scheme: dark;
+  --app-background:
     radial-gradient(120% 80% at 70% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 55%),
     radial-gradient(90% 70% at 10% 100%, rgba(80, 110, 150, 0.55) 0%, transparent 60%),
     linear-gradient(170deg, #6f8aa8 0%, #5a7591 35%, #4a627c 65%, #3c5066 100%);
+}
+
+body {
+  @apply text-white antialiased;
+  background: var(--app-background);
   background-attachment: fixed;
   background-repeat: no-repeat;
 }
@@ -28,6 +34,55 @@ input:focus-visible {
   @apply outline-none ring-2 ring-white/40 ring-offset-0;
 }
 
+/* Map card (Leaflet) */
+.leaflet-container {
+  font: inherit;
+  background: #2b3a4b;
+}
+
+.map-pin {
+  background: transparent;
+  border: 0;
+}
+
+.map-pin__dot {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  border: 2px solid #fff;
+  background: #3b82f6;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.map-pin--selected .map-pin__dot {
+  background: #f59e0b;
+  transform: scale(1.35);
+}
+
+.leaflet-tooltip.map-label {
+  padding: 2px 8px 2px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 9999px;
+  background: rgba(30, 41, 59, 0.82);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.leaflet-tooltip-top.map-label::before {
+  display: none;
+}
+
+.map-label--selected {
+  border-color: rgba(251, 191, 36, 0.9) !important;
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -40,4 +95,173 @@ input:focus-visible {
 
 ::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/* ------------------------------------------------------------------ */
+/* Theme: Clear Sky — bright daytime sky blue, white cards, sun accents */
+/* ------------------------------------------------------------------ */
+:root[data-theme='clear-sky'] {
+  color-scheme: light;
+  --app-background:
+    radial-gradient(60% 45% at 85% 0%, rgba(255, 214, 90, 0.55) 0%, transparent 60%),
+    linear-gradient(175deg, #bfe3ff 0%, #8ccbf5 40%, #5eb1ea 100%);
+  --cs-ink: #0f2a44;
+  --cs-ink-soft: rgba(15, 42, 68, 0.68);
+  --cs-ink-faint: rgba(15, 42, 68, 0.5);
+  --cs-card: rgba(255, 255, 255, 0.78);
+  --cs-line: rgba(15, 80, 140, 0.12);
+  --cs-sun: #f5b82e;
+}
+
+:root[data-theme='clear-sky'] body {
+  font-family: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  color: var(--cs-ink);
+}
+
+/* Text: the app uses white text utilities; remap to ink. */
+[data-theme='clear-sky'] [class*='text-white'] {
+  color: var(--cs-ink);
+}
+[data-theme='clear-sky'] [class*='text-white/'] {
+  color: var(--cs-ink-soft);
+}
+[data-theme='clear-sky'] [class*='text-white/4'],
+[data-theme='clear-sky'] [class*='text-white/5'] {
+  color: var(--cs-ink-faint);
+}
+
+/* Cards, inputs and pills: soft white glass with a light shadow. */
+[data-theme='clear-sky'] [class*='bg-white/['] {
+  background-color: var(--cs-card);
+  box-shadow: 0 4px 18px rgba(30, 100, 170, 0.12);
+}
+[data-theme='clear-sky'] [class*='bg-white/['][class*='hover:']:hover {
+  background-color: #fff;
+}
+[data-theme='clear-sky'] [class*='border-white'] {
+  border-color: var(--cs-line);
+}
+[data-theme='clear-sky'] [class*='bg-white/10'],
+[data-theme='clear-sky'] [class*='bg-white/15'] {
+  background-color: rgba(15, 80, 140, 0.1);
+  box-shadow: none;
+}
+[data-theme='clear-sky'] [class*='bg-black/'] {
+  background-color: rgba(255, 255, 255, 0.4);
+}
+[data-theme='clear-sky'] aside {
+  border-color: var(--cs-line);
+}
+[data-theme='clear-sky'] input::placeholder {
+  color: var(--cs-ink-faint);
+}
+
+/* Primary button: sky blue. */
+[data-theme='clear-sky'] [class*='bg-white/90'] {
+  background-color: #1b8fe6;
+  color: #fff;
+}
+[data-theme='clear-sky'] [class*='bg-white/90']:hover {
+  background-color: #1479c4;
+}
+
+/* Sun-yellow focus ring. */
+[data-theme='clear-sky'] button:focus-visible,
+[data-theme='clear-sky'] input:focus-visible {
+  --tw-ring-color: var(--cs-sun);
+}
+
+[data-theme='clear-sky'] ::-webkit-scrollbar-thumb {
+  background: rgba(15, 80, 140, 0.25);
+}
+
+/* ------------------------------------------------------------------ */
+/* Theme: Midnight Observatory — deep navy night sky, star-white text,  */
+/* cyan accents, translucent dark panels with thin borders              */
+/* ------------------------------------------------------------------ */
+:root[data-theme='midnight-observatory'] {
+  color-scheme: dark;
+  --app-background:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.8) 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 12%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 44% 34%, rgba(255, 255, 255, 0.6) 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 62%, rgba(255, 255, 255, 0.6) 50%, transparent 51%),
+    radial-gradient(1px 1px at 24% 78%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
+    radial-gradient(90% 60% at 80% -10%, rgba(99, 102, 241, 0.35) 0%, transparent 60%),
+    linear-gradient(180deg, #0b1230 0%, #0a0f26 55%, #060a1a 100%);
+  --mo-star: #eef2ff;
+  --mo-cyan: #22d3ee;
+  --mo-card: rgba(18, 26, 62, 0.62);
+  --mo-line: rgba(148, 163, 255, 0.18);
+}
+
+:root[data-theme='midnight-observatory'] body {
+  font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  color: var(--mo-star);
+}
+
+[data-theme='midnight-observatory'] [class*='bg-white/['] {
+  background-color: var(--mo-card);
+}
+[data-theme='midnight-observatory'] [class*='bg-white/['][class*='hover:']:hover {
+  background-color: rgba(34, 211, 238, 0.12);
+}
+[data-theme='midnight-observatory'] [class*='border-white'] {
+  border-color: var(--mo-line);
+}
+[data-theme='midnight-observatory'] [class*='bg-white/10'],
+[data-theme='midnight-observatory'] [class*='bg-white/15'] {
+  background-color: rgba(148, 163, 255, 0.12);
+}
+[data-theme='midnight-observatory'] aside {
+  background-color: rgba(4, 8, 24, 0.55);
+  border-color: var(--mo-line);
+}
+[data-theme='midnight-observatory'] [class*='text-white/']:not([class*='text-white/9']) {
+  color: rgba(199, 210, 254, 0.72);
+}
+
+/* Cyan accents: section labels, primary button, focus ring. */
+[data-theme='midnight-observatory'] [class*='uppercase'][class*='tracking'] {
+  color: var(--mo-cyan);
+}
+[data-theme='midnight-observatory'] [class*='bg-white/90'] {
+  background-color: var(--mo-cyan);
+  color: #04202b;
+}
+[data-theme='midnight-observatory'] [class*='bg-white/90']:hover {
+  background-color: #67e8f9;
+}
+[data-theme='midnight-observatory'] button:focus-visible,
+[data-theme='midnight-observatory'] input:focus-visible {
+  --tw-ring-color: var(--mo-cyan);
+}
+
+/* Map: dark water behind tiles, cyan selected pin. */
+[data-theme='midnight-observatory'] .leaflet-container {
+  background: #0b1230;
+}
+[data-theme='midnight-observatory'] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(190deg) brightness(0.85) saturate(0.7);
+}
+[data-theme='midnight-observatory'] .map-pin--selected .map-pin__dot {
+  background: var(--mo-cyan);
+}
+[data-theme='midnight-observatory'] .leaflet-tooltip.map-label {
+  background: rgba(10, 15, 38, 0.88);
+  border-color: var(--mo-line);
+}
+[data-theme='midnight-observatory'] .map-label--selected {
+  border-color: var(--mo-cyan) !important;
+}
+
+[data-theme='midnight-observatory'] ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 255, 0.3);
+}
+
+/* Selected sidebar card (bg-white/20, border-white/30) */
+[data-theme='midnight-observatory'] [class*='bg-white/20'] {
+  background-color: rgba(34, 211, 238, 0.14);
+  border-color: rgba(34, 211, 238, 0.55);
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.18);
 }

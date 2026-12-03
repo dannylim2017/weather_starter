@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { WeatherSnapshot } from '../weather.js';
+import { WeatherProviderError, type WeatherSnapshot } from '../weather.js';
 
 const weather: WeatherSnapshot = {
   condition: 'Cloudy',
@@ -28,6 +28,7 @@ const weather: WeatherSnapshot = {
 
 describe('locations API', () => {
   let tempDir: string;
+  let weatherFailure: WeatherProviderError | null = null;
   let app: Awaited<ReturnType<typeof import('../server.js').createApp>>;
 
   beforeAll(async () => {
@@ -41,6 +42,7 @@ describe('locations API', () => {
       enableRequestLogging: false,
       weatherClient: {
         async getCurrentWeather() {
+          if (weatherFailure) throw weatherFailure;
           return weather;
         },
       },
@@ -73,5 +75,55 @@ describe('locations API', () => {
     const listResponse = await request(app).get('/api/locations').expect(200);
     expect(listResponse.body.locations).toHaveLength(1);
     expect(listResponse.body.locations[0].weather.condition).toBe('Cloudy');
+  });
+
+  it('deletes a location and returns 404 for unknown ids', async () => {
+    const created = await request(app)
+      .post('/api/locations')
+      .send({ latitude: 1.3, longitude: 103.9 })
+      .expect(201);
+
+    await request(app).delete(`/api/locations/${created.body.id}`).expect(204);
+    await request(app).get(`/api/locations/${created.body.id}`).expect(404);
+    await request(app).delete(`/api/locations/${created.body.id}`).expect(404);
+    await request(app).delete('/api/locations/abc').expect(404);
+
+    const listResponse = await request(app).get('/api/locations').expect(200);
+    expect(listResponse.body.locations).toHaveLength(1);
+  });
+
+  it('returns 502 with the provider error on refresh and keeps the saved weather', async () => {
+    const created = await request(app)
+      .post('/api/locations')
+      .send({ latitude: 1.32, longitude: 103.8 })
+      .expect(201);
+
+    weatherFailure = new WeatherProviderError('Unable to reach weather provider');
+    try {
+      const response = await request(app)
+        .post(`/api/locations/${created.body.id}/refresh`)
+        .expect(502);
+      expect(response.body).toEqual({ detail: 'Unable to reach weather provider' });
+    } finally {
+      weatherFailure = null;
+    }
+
+    const saved = await request(app).get(`/api/locations/${created.body.id}`).expect(200);
+    expect(saved.body.weather.condition).toBe('Cloudy');
+    expect(saved.body.weather.temperature_c).toBe(29);
+  });
+
+  it('still creates the location but reports the weather error', async () => {
+    weatherFailure = new WeatherProviderError('Weather provider returned HTTP 503');
+    try {
+      const response = await request(app)
+        .post('/api/locations')
+        .send({ latitude: 1.4, longitude: 103.95 })
+        .expect(201);
+      expect(response.body.weather_error).toBe('Weather provider returned HTTP 503');
+      expect(response.body.weather?.condition ?? null).not.toBe('Unavailable');
+    } finally {
+      weatherFailure = null;
+    }
   });
 });

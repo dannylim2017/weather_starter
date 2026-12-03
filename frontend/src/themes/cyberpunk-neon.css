@@ -1,0 +1,134 @@
+/* Theme: Cyberpunk Neon — near-black with neon magenta, cyan and yellow,
+   techno type, neon-outlined dark cards with notched corners, dense */
+:root[data-theme='cyberpunk-neon'] {
+  color-scheme: dark;
+  font-size: 14.5px;
+  --app-background:
+    radial-gradient(60% 40% at 10% 0%, rgba(255, 43, 214, 0.22) 0%, transparent 65%),
+    radial-gradient(60% 40% at 95% 20%, rgba(0, 240, 255, 0.18) 0%, transparent 65%),
+    linear-gradient(180deg, #0c0716 0%, #07040e 100%);
+  --cp-magenta: #ff2bd6;
+  --cp-cyan: #00f0ff;
+  --cp-yellow: #fcee0a;
+  --cp-card: rgba(12, 8, 24, 0.9);
+}
+
+:root[data-theme='cyberpunk-neon'] body {
+  font-family: 'Rajdhani', 'Orbitron', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
+}
+
+[data-theme='cyberpunk-neon'] h1,
+[data-theme='cyberpunk-neon'] [class*='text-[6.5rem]'],
+[data-theme='cyberpunk-neon'] [class*='uppercase'] {
+  font-family: 'Orbitron', 'Rajdhani', sans-serif;
+}
+
+[data-theme='cyberpunk-neon'] h1 {
+  color: var(--cp-cyan);
+  font-weight: 500;
+  text-shadow: 0 0 14px rgba(0, 240, 255, 0.6);
+}
+
+[data-theme='cyberpunk-neon'] [class*='text-[6.5rem]'] {
+  font-weight: 700;
+  color: var(--cp-yellow);
+  text-shadow:
+    0 0 6px rgba(252, 238, 10, 0.7),
+    3px 3px 0 var(--cp-magenta);
+}
+
+[data-theme='cyberpunk-neon'] [class*='uppercase'] {
+  color: var(--cp-magenta);
+  letter-spacing: 0.18em;
+  text-shadow: 0 0 8px rgba(255, 43, 214, 0.6);
+}
+
+[data-theme='cyberpunk-neon'] [class*='rounded']:not(.map-pin__dot) {
+  border-radius: 0 !important;
+}
+
+[data-theme='cyberpunk-neon'] section[class*='bg-white/['],
+[data-theme='cyberpunk-neon'] [class*='bg-white/['][class*='cursor-pointer'] {
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+}
+
+[data-theme='cyberpunk-neon'] [class*='bg-white/['],
+[data-theme='cyberpunk-neon'] [class*='bg-white/1'],
+[data-theme='cyberpunk-neon'] [class*='bg-white/2'] {
+  background-color: var(--cp-card);
+  border-color: rgba(0, 240, 255, 0.55);
+  box-shadow: inset 0 0 18px rgba(0, 240, 255, 0.08);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-theme='cyberpunk-neon'] [class*='bg-white/['][class*='hover:']:hover {
+  background-color: rgba(255, 43, 214, 0.14);
+  border-color: var(--cp-magenta);
+}
+
+[data-theme='cyberpunk-neon'] [class*='bg-white/20'] {
+  background-color: rgba(255, 43, 214, 0.18);
+  border-color: var(--cp-magenta);
+  box-shadow: inset 0 0 22px rgba(255, 43, 214, 0.25);
+}
+
+[data-theme='cyberpunk-neon'] [class*='bg-white/10'],
+[data-theme='cyberpunk-neon'] [class*='bg-white/15'] {
+  background-color: rgba(0, 240, 255, 0.14);
+  clip-path: none;
+  box-shadow: none;
+}
+
+[data-theme='cyberpunk-neon'] aside[class] {
+  background-color: rgba(4, 2, 10, 0.8);
+  border-color: rgba(255, 43, 214, 0.5);
+}
+
+[data-theme='cyberpunk-neon'] [class*='text-white/']:not([class*='text-white/9']) {
+  color: rgba(200, 235, 245, 0.75);
+}
+
+[data-theme='cyberpunk-neon'] [class*='bg-white/90'] {
+  background-color: var(--cp-yellow);
+  color: #120a1e;
+  font-weight: 700;
+}
+
+[data-theme='cyberpunk-neon'] [class*='bg-white/90']:hover {
+  background-color: var(--cp-cyan);
+}
+
+[data-theme='cyberpunk-neon'] button:focus-visible,
+[data-theme='cyberpunk-neon'] input:focus-visible {
+  --tw-ring-color: var(--cp-yellow);
+}
+
+[data-theme='cyberpunk-neon'] .leaflet-container {
+  background: #08040f;
+}
+
+[data-theme='cyberpunk-neon'] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(260deg) brightness(0.8) saturate(1.6);
+}
+
+[data-theme='cyberpunk-neon'] .map-pin--selected .map-pin__dot {
+  background: var(--cp-magenta);
+  box-shadow: 0 0 12px var(--cp-magenta);
+}
+
+[data-theme='cyberpunk-neon'] .leaflet-tooltip.map-label {
+  background: #0c0716;
+  border-radius: 0;
+  border-color: var(--cp-cyan);
+}
+
+[data-theme='cyberpunk-neon'] .map-label--selected {
+  border-color: var(--cp-magenta) !important;
+}
+
+[data-theme='cyberpunk-neon'] ::-webkit-scrollbar-thumb {
+  background: rgba(255, 43, 214, 0.55);
+  border-radius: 0;
+}

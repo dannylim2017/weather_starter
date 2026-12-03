@@ -1,4 +1,5 @@
-import { CalendarIcon, CloudIcon } from './icons';
+import { CalendarIcon } from './icons';
+import { WeatherIcon } from './WeatherIcon';
 import type { DailyForecast, WeatherSnapshot } from '../types';
 
 interface TenDayForecastProps {
@@ -11,7 +12,12 @@ interface WeekRange {
 }
 
 function labelForDate(date: string, index: number): string {
-  const parsed = new Date(date);
+  // Parse "YYYY-MM-DD" as a local date; `new Date('2026-11-17')` is UTC and can show the
+  // previous weekday in timezones behind UTC.
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(date);
+  const parsed = match
+    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    : new Date(date);
   if (Number.isNaN(parsed.getTime())) return index === 0 ? 'Today' : date;
   return new Intl.DateTimeFormat([], { weekday: 'short' }).format(parsed);
 }
@@ -66,7 +72,7 @@ export function TenDayForecast({ weather }: TenDayForecastProps) {
                 className="grid grid-cols-[5rem_2rem_3rem_1fr_3rem] items-center gap-3 px-4 py-3 text-sm"
               >
                 <span className="font-medium text-white/95">{labelForDate(day.date, index)}</span>
-                <CloudIcon className="h-5 w-5 text-white/80" />
+                <WeatherIcon forecast={day.forecast} className="h-5 w-5" />
                 <span className="tabular-nums text-white/60">
                   {formatTemperature(day.temperature_low_c)}
                 </span>

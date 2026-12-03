@@ -1,4 +1,4 @@
-import { CloudIcon, SunIcon } from './icons';
+import { WeatherIcon } from './WeatherIcon';
 import type { ForecastPeriod } from '../types';
 
 interface HourlyStripProps {
@@ -41,15 +41,10 @@ export function HourlyStrip({ periods = [] }: HourlyStripProps) {
         style={{ gridTemplateColumns: `repeat(${slots.length}, minmax(0, 1fr))` }}
       >
         {slots.map((slot) => {
-          const isFair = slot.forecast?.toLowerCase().includes('fair');
           return (
             <div key={slot.key} className="flex flex-col items-center gap-2 px-2 py-4 text-center">
               <div className="text-xs font-medium text-white/85">{slot.label}</div>
-              {isFair ? (
-                <SunIcon className="h-7 w-7 text-amber-300" />
-              ) : (
-                <CloudIcon className="h-7 w-7 text-white/85" />
-              )}
+              <WeatherIcon forecast={slot.forecast} className="h-7 w-7" />
               <div className="text-xs leading-snug text-white/90">{slot.forecast}</div>
             </div>
           );

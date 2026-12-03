@@ -39,6 +39,8 @@ export interface Location {
   longitude: number;
   created_at: string;
   weather: WeatherSnapshot;
+  /** Set on create when the location was saved but its weather could not be fetched. */
+  weather_error?: string;
 }
 
 export interface CreateLocationPayload {
@@ -53,10 +55,12 @@ export interface StoreValue {
   isLoading: boolean;
   refreshingId: number | null;
   error: unknown;
+  clearError: () => void;
   select: (id: number | null) => void;
   setAdding: (isAdding: boolean) => void;
   create: (payload: CreateLocationPayload) => Promise<void>;
   refresh: (id: number) => Promise<void>;
+  remove: (id: number) => Promise<void>;
 }
 
 export interface ProviderProps {

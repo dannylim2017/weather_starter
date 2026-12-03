@@ -1,0 +1,135 @@
+/* Theme: Swiss Minimal — white/black, one red accent, grotesk type, no
+   shadows, hairline dividers, square, compact */
+:root[data-theme='swiss-minimal'] {
+  color-scheme: light;
+  font-size: 15px;
+  --app-background: #f6f6f4;
+  --sm-ink: #111;
+  --sm-soft: rgba(17, 17, 17, 0.66);
+  --sm-faint: rgba(17, 17, 17, 0.45);
+  --sm-red: #e30613;
+  --sm-line: rgba(17, 17, 17, 0.9);
+  --sm-hair: rgba(17, 17, 17, 0.18);
+}
+
+:root[data-theme='swiss-minimal'] body {
+  font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
+  color: var(--sm-ink);
+}
+
+[data-theme='swiss-minimal'] [class*='text-white'] {
+  color: var(--sm-ink);
+}
+
+[data-theme='swiss-minimal'] [class*='text-white/'] {
+  color: var(--sm-soft);
+}
+
+[data-theme='swiss-minimal'] [class*='text-white/4'],
+[data-theme='swiss-minimal'] [class*='text-white/5'] {
+  color: var(--sm-faint);
+}
+
+[data-theme='swiss-minimal'] [class*='rounded']:not(.map-pin__dot) {
+  border-radius: 0 !important;
+}
+
+[data-theme='swiss-minimal'] [class*='bg-white/['],
+[data-theme='swiss-minimal'] [class*='bg-white/1'],
+[data-theme='swiss-minimal'] [class*='bg-white/2'] {
+  background-color: #fff;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-theme='swiss-minimal'] [class*='bg-white/['][class*='hover:']:hover {
+  background-color: #efefec;
+}
+
+[data-theme='swiss-minimal'] [class*='border-white'] {
+  border-color: var(--sm-hair);
+}
+
+[data-theme='swiss-minimal'] section[class*='rounded'] {
+  border: 0;
+  border-top: 2px solid var(--sm-line);
+}
+
+[data-theme='swiss-minimal'] [class*='bg-white/20'] {
+  background-color: #fff;
+  border-color: var(--sm-red);
+  border-left-width: 4px;
+}
+
+[data-theme='swiss-minimal'] [class*='bg-white/10'],
+[data-theme='swiss-minimal'] [class*='bg-white/15'] {
+  background-color: rgba(17, 17, 17, 0.12);
+}
+
+[data-theme='swiss-minimal'] [class*='bg-black/'] {
+  background-color: rgba(17, 17, 17, 0.08);
+}
+
+[data-theme='swiss-minimal'] aside {
+  background-color: #fff;
+  border-color: var(--sm-line);
+}
+
+[data-theme='swiss-minimal'] h1 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+[data-theme='swiss-minimal'] [class*='text-[6.5rem]'] {
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  font-size: 8rem;
+}
+
+[data-theme='swiss-minimal'] [class*='uppercase'] {
+  color: var(--sm-red);
+  font-weight: 700;
+}
+
+[data-theme='swiss-minimal'] input::placeholder {
+  color: var(--sm-faint);
+}
+
+[data-theme='swiss-minimal'] [class*='bg-white/90'] {
+  background-color: var(--sm-red);
+  color: #fff;
+}
+
+[data-theme='swiss-minimal'] [class*='bg-white/90']:hover {
+  background-color: #b50410;
+}
+
+[data-theme='swiss-minimal'] button:focus-visible,
+[data-theme='swiss-minimal'] input:focus-visible {
+  --tw-ring-color: var(--sm-red);
+}
+
+[data-theme='swiss-minimal'] .leaflet-tile-pane {
+  filter: grayscale(1) contrast(1.05);
+}
+
+[data-theme='swiss-minimal'] .leaflet-container {
+  background: #ddd;
+}
+
+[data-theme='swiss-minimal'] .leaflet-tooltip.map-label {
+  background: #fff;
+  color: var(--sm-ink);
+  border-radius: 0;
+  border-color: var(--sm-line);
+}
+
+[data-theme='swiss-minimal'] .map-pin--selected .map-pin__dot {
+  background: var(--sm-red);
+}
+
+[data-theme='swiss-minimal'] ::-webkit-scrollbar-thumb {
+  background: rgba(17, 17, 17, 0.35);
+  border-radius: 0;
+}

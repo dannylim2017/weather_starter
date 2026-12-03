@@ -1,0 +1,57 @@
+/* Theme: Glassmorphism — frosted translucent layers over a vivid gradient,
+   light Poppins, glowing edges, airy */
+:root[data-theme='glassmorphism'] {
+  color-scheme: dark;
+  --app-background:
+    radial-gradient(60% 50% at 15% 10%, rgba(255, 140, 190, 0.7) 0%, transparent 60%),
+    radial-gradient(55% 55% at 90% 30%, rgba(120, 200, 255, 0.65) 0%, transparent 60%),
+    radial-gradient(60% 60% at 40% 100%, rgba(150, 110, 255, 0.7) 0%, transparent 60%),
+    linear-gradient(160deg, #6a5cff 0%, #8d4fd8 50%, #e0589f 100%);
+}
+
+:root[data-theme='glassmorphism'] body {
+  font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-theme='glassmorphism'] [class*='bg-white/['] {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.35);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow:
+    0 8px 32px rgba(40, 20, 100, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 0 18px rgba(255, 255, 255, 0.08);
+}
+
+[data-theme='glassmorphism'] [class*='bg-white/['][class*='hover:']:hover {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+[data-theme='glassmorphism'] [class*='bg-white/20'] {
+  background-color: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 24px rgba(255, 255, 255, 0.3);
+}
+
+[data-theme='glassmorphism'] section {
+  border-radius: 1.5rem;
+}
+
+[data-theme='glassmorphism'] aside {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+[data-theme='glassmorphism'] .text-white {
+  font-weight: 300;
+}
+
+[data-theme='glassmorphism'] [class*='bg-white/90'] {
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #5b3bbf;
+}
+
+[data-theme='glassmorphism'] .leaflet-container {
+  background: #4b3f9a;
+}

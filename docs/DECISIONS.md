@@ -34,9 +34,22 @@ One short entry per non-obvious choice: what, why, and what it costs. Newest at 
 
 - **Decision:** one `<link>` loads all fonts the themes use.
 - **Why:** simplest option with no build changes.
-- **Cost:** about 15 font families load on every first visit, even for themes nobody picked, and it needs internet access. Per-theme font loading would fix this.
+- **Cost:** about 20 font families load on every first visit, even for themes nobody picked, and it needs internet access. Per-theme font loading would fix this.
 
 ## 7. Documentation set: `AGENTS.md` + `docs/STATUS.md` + `docs/DECISIONS.md`
 
 - **Decision:** `AGENTS.md` holds stable rules, `STATUS.md` holds current state and next steps, `DECISIONS.md` holds the reasons. No separate changelog and no `CLAUDE.md`.
 - **Why:** the project is worked on from several tools and PCs, and tool memory and chat history do not travel. These files are committed, so they do. Git history already serves as the changelog. Claude Code reads `AGENTS.md` directly when there is no `CLAUDE.md`; if one is ever added, its first line should be `@AGENTS.md`.
+
+## 8. Adaptive Weather sets a `data-sky` attribute from a hook
+
+- **Decision:** `useAdaptiveSky()` (called in `ThemeSelector`) sets `data-sky` on `<html>` only while the `adaptive` theme is active. It maps the selected location's condition text and the Singapore hour to one of five skies; `themes/adaptive.css` swaps CSS variables per sky. The attribute is removed when you switch theme.
+- **Why:** it is the only theme whose look depends on data, but the CSS still has to stay presentation-only. A `data-` attribute keeps the data logic in one small file, and it reads from the store without writing to it, so the data, refresh and API behaviour stay as they were.
+- **Detail:** night is 19:00–06:59 Singapore time unless the NEA text says "(Day)" or "(Night)", which wins. The hook re-checks every minute so the sky follows the clock.
+- **Cost:** the sky is only as good as the forecast text. Anything that is not thunder, rain or fair counts as cloud.
+
+## 9. High Contrast is a different kind of theme
+
+- **Decision:** unlike the decorative themes it enlarges text and sets `min-height: 44px` on buttons and inputs, in addition to colours.
+- **Why:** its purpose is accessibility, which is about size and focus as much as colour.
+- **Cost:** it changes layout, not just paint, so it is the theme most likely to look cramped on a narrow screen. It has not been audited with a contrast checker.

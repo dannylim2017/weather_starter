@@ -1,0 +1,146 @@
+/* Theme: Newspaper Forecast — off-white broadsheet, black ink with one spot
+   colour, high-contrast serif headlines over a sans body, rule lines instead
+   of boxes, dense */
+:root[data-theme='newspaper-forecast'] {
+  color-scheme: light;
+  font-size: 14.5px;
+  --app-background: #f3efe6;
+  --nf2-ink: #141414;
+  --nf2-soft: rgba(20, 20, 20, 0.72);
+  --nf2-faint: rgba(20, 20, 20, 0.52);
+  --nf2-spot: #b3261e;
+  --nf2-rule: #141414;
+  --nf2-hair: rgba(20, 20, 20, 0.25);
+}
+
+:root[data-theme='newspaper-forecast'] body {
+  font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  color: var(--nf2-ink);
+}
+
+[data-theme='newspaper-forecast'] [class*='text-white'] {
+  color: var(--nf2-ink);
+}
+
+[data-theme='newspaper-forecast'] [class*='text-white/'] {
+  color: var(--nf2-soft);
+}
+
+[data-theme='newspaper-forecast'] [class*='text-white/4'],
+[data-theme='newspaper-forecast'] [class*='text-white/5'] {
+  color: var(--nf2-faint);
+}
+
+[data-theme='newspaper-forecast'] h1,
+[data-theme='newspaper-forecast'] [class*='text-[6.5rem]'] {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-weight: 400;
+}
+
+[data-theme='newspaper-forecast'] h1 {
+  border-bottom: 3px double var(--nf2-rule);
+  padding-bottom: 0.25rem;
+}
+
+[data-theme='newspaper-forecast'] [class*='text-[6.5rem]'] {
+  letter-spacing: -0.03em;
+}
+
+[data-theme='newspaper-forecast'] [class*='uppercase'] {
+  color: var(--nf2-spot);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+[data-theme='newspaper-forecast'] [class*='rounded']:not(.map-pin__dot) {
+  border-radius: 0 !important;
+}
+
+/* Rules instead of boxes: transparent panels with a heavy top rule. */
+[data-theme='newspaper-forecast'] [class*='bg-white/['],
+[data-theme='newspaper-forecast'] [class*='bg-white/1'],
+[data-theme='newspaper-forecast'] [class*='bg-white/2'] {
+  background-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-theme='newspaper-forecast'] section[class*='bg-white/['] {
+  border: 0;
+  border-top: 3px solid var(--nf2-rule);
+  border-bottom: 1px solid var(--nf2-hair);
+}
+
+[data-theme='newspaper-forecast'] [class*='border-white'] {
+  border-color: var(--nf2-hair);
+}
+
+[data-theme='newspaper-forecast'] [class*='bg-white/['][class*='hover:']:hover {
+  background-color: rgba(20, 20, 20, 0.06);
+}
+
+[data-theme='newspaper-forecast'] [class*='bg-white/20'] {
+  background-color: rgba(179, 38, 30, 0.08);
+  border-color: var(--nf2-spot);
+}
+
+[data-theme='newspaper-forecast'] [class*='bg-white/10'],
+[data-theme='newspaper-forecast'] [class*='bg-white/15'] {
+  background-color: rgba(20, 20, 20, 0.14);
+}
+
+[data-theme='newspaper-forecast'] :not(aside)[class*='bg-black/'] {
+  background-color: rgba(20, 20, 20, 0.12);
+}
+
+[data-theme='newspaper-forecast'] aside[class] {
+  background-color: rgba(20, 20, 20, 0.04);
+  border-color: var(--nf2-rule);
+}
+
+[data-theme='newspaper-forecast'] input::placeholder {
+  color: var(--nf2-faint);
+}
+
+[data-theme='newspaper-forecast'] [class*='bg-white/90'] {
+  background-color: var(--nf2-ink);
+  color: #f3efe6;
+}
+
+[data-theme='newspaper-forecast'] [class*='bg-white/90']:hover {
+  background-color: var(--nf2-spot);
+}
+
+[data-theme='newspaper-forecast'] button:focus-visible,
+[data-theme='newspaper-forecast'] input:focus-visible {
+  --tw-ring-color: var(--nf2-spot);
+}
+
+[data-theme='newspaper-forecast'] .leaflet-container {
+  background: #ddd8cb;
+}
+
+[data-theme='newspaper-forecast'] .leaflet-tile-pane {
+  filter: grayscale(1) contrast(1.1) sepia(0.2);
+}
+
+[data-theme='newspaper-forecast'] .leaflet-tooltip.map-label {
+  background: #f3efe6;
+  color: var(--nf2-ink);
+  border-radius: 0;
+  border-color: var(--nf2-rule);
+}
+
+[data-theme='newspaper-forecast'] .map-pin--selected .map-pin__dot {
+  background: var(--nf2-spot);
+}
+
+[data-theme='newspaper-forecast'] .map-label--selected {
+  border-color: var(--nf2-spot) !important;
+}
+
+[data-theme='newspaper-forecast'] ::-webkit-scrollbar-thumb {
+  background: rgba(20, 20, 20, 0.35);
+  border-radius: 0;
+}

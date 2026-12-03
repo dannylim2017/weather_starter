@@ -1,0 +1,115 @@
+/* Theme: Tropical Sunset — coral, magenta and gold gradients over deep
+   teal, bold Poppins with Pacifico accents, rounded cards with warm glow,
+   airy */
+:root[data-theme='tropical-sunset'] {
+  color-scheme: dark;
+  --app-background:
+    radial-gradient(70% 45% at 50% 0%, rgba(255, 190, 80, 0.55) 0%, transparent 65%),
+    radial-gradient(60% 45% at 90% 25%, rgba(255, 90, 140, 0.5) 0%, transparent 65%),
+    radial-gradient(60% 45% at 5% 35%, rgba(255, 120, 90, 0.4) 0%, transparent 65%),
+    linear-gradient(180deg, #0f5a63 0%, #0b4a58 45%, #072f3d 100%);
+  --ts-gold: #ffc857;
+  --ts-coral: #ff7a5c;
+  --ts-magenta: #ff4d94;
+  --ts-card: rgba(8, 48, 58, 0.5);
+}
+
+:root[data-theme='tropical-sunset'] body {
+  font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-theme='tropical-sunset'] h1 {
+  font-family: 'Pacifico', 'Poppins', cursive;
+  font-weight: 400;
+  color: var(--ts-gold);
+  text-shadow: 0 2px 18px rgba(255, 122, 92, 0.5);
+}
+
+[data-theme='tropical-sunset'] [class*='text-[6.5rem]'] {
+  font-weight: 600;
+  background: linear-gradient(180deg, #ffe08a 0%, #ff8a5c 55%, #ff4d94 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-theme='tropical-sunset'] [class*='bg-white/['],
+[data-theme='tropical-sunset'] [class*='bg-white/1'] {
+  background-color: var(--ts-card);
+  border-color: rgba(255, 200, 120, 0.3);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 8px 30px rgba(255, 110, 80, 0.22);
+}
+
+[data-theme='tropical-sunset'] [class*='rounded-2xl'] {
+  border-radius: 1.5rem !important;
+}
+
+[data-theme='tropical-sunset'] [class*='bg-white/['][class*='hover:']:hover {
+  background-color: rgba(255, 122, 92, 0.22);
+  box-shadow: 0 10px 34px rgba(255, 122, 92, 0.38);
+}
+
+[data-theme='tropical-sunset'] [class*='bg-white/20'] {
+  background-color: rgba(255, 122, 92, 0.3);
+  border-color: var(--ts-gold);
+  box-shadow: 0 0 30px rgba(255, 190, 80, 0.4);
+}
+
+[data-theme='tropical-sunset'] [class*='bg-white/10'],
+[data-theme='tropical-sunset'] [class*='bg-white/15'] {
+  background-color: rgba(255, 200, 120, 0.16);
+  box-shadow: none;
+}
+
+[data-theme='tropical-sunset'] aside[class] {
+  background-color: rgba(5, 32, 42, 0.55);
+  border-color: rgba(255, 200, 120, 0.2);
+}
+
+[data-theme='tropical-sunset'] [class*='uppercase'] {
+  color: var(--ts-gold);
+  font-weight: 600;
+}
+
+[data-theme='tropical-sunset'] [class*='text-white/']:not([class*='text-white/9']) {
+  color: rgba(255, 238, 215, 0.76);
+}
+
+[data-theme='tropical-sunset'] [class*='bg-white/90'] {
+  background-image: linear-gradient(120deg, var(--ts-gold), var(--ts-coral) 60%, var(--ts-magenta));
+  background-color: var(--ts-coral);
+  color: #3a0f1c;
+  font-weight: 600;
+}
+
+[data-theme='tropical-sunset'] button:focus-visible,
+[data-theme='tropical-sunset'] input:focus-visible {
+  --tw-ring-color: var(--ts-gold);
+}
+
+[data-theme='tropical-sunset'] .leaflet-container {
+  background: #0b4a58;
+}
+
+[data-theme='tropical-sunset'] .leaflet-tile-pane {
+  filter: saturate(0.9) hue-rotate(-12deg) brightness(0.92) sepia(0.2);
+}
+
+[data-theme='tropical-sunset'] .map-pin--selected .map-pin__dot {
+  background: var(--ts-magenta);
+}
+
+[data-theme='tropical-sunset'] .leaflet-tooltip.map-label {
+  background: rgba(7, 47, 61, 0.9);
+  border-color: rgba(255, 200, 120, 0.45);
+}
+
+[data-theme='tropical-sunset'] .map-label--selected {
+  border-color: var(--ts-gold) !important;
+}
+
+[data-theme='tropical-sunset'] ::-webkit-scrollbar-thumb {
+  background: rgba(255, 200, 120, 0.3);
+}

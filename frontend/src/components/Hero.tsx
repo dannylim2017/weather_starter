@@ -1,12 +1,14 @@
 import { useStore, useSelectedLocation } from '../state/store';
 import { LocationIcon, RefreshIcon } from './icons';
 import { HourlyStrip } from './HourlyStrip';
+import { MapCard } from './MapCard';
 import { TenDayForecast } from './TenDayForecast';
 import { TileGrid } from './Tiles';
-import { formatTemperature, formatTime } from './format';
+import { formatObservedAt, formatTemperature } from './format';
 
 export function Hero() {
-  const { locations, refresh, refreshingId } = useStore();
+  const { locations, refresh, refreshingId, error, clearError } = useStore();
+  const errorMessage = error instanceof Error ? error.message : error ? 'Something went wrong' : null;
   const selected = useSelectedLocation();
 
   if (!selected) {
@@ -28,7 +30,7 @@ export function Hero() {
   const area =
     selected.weather?.area || `${selected.latitude.toFixed(3)}, ${selected.longitude.toFixed(3)}`;
   const condition = selected.weather?.condition || 'Conditions unavailable';
-  const observed = formatTime(selected.weather?.observed_at);
+  const observed = formatObservedAt(selected.weather?.observed_at);
   const validPeriod = selected.weather?.valid_period_text;
   const source = selected.weather?.source;
   const isRefreshing = refreshingId === selected.id;
@@ -57,12 +59,30 @@ export function Hero() {
           {observed && <div className="mt-3 text-xs text-white/55">Updated {observed}</div>}
         </header>
 
+        {errorMessage && (
+          <div
+            role="alert"
+            className="flex items-start justify-between gap-3 rounded-2xl border border-red-300/30 bg-red-500/15 px-4 py-3 text-sm text-red-100 backdrop-blur-xl"
+          >
+            <span>{errorMessage}</span>
+            <button
+              type="button"
+              onClick={clearError}
+              aria-label="Dismiss error"
+              className="text-red-100/70 hover:text-red-50"
+            >
+              ×
+            </button>
+          </div>
+        )}
+
         {validPeriod && (
           <p className="px-2 pb-1 text-center text-xs text-white/65">{validPeriod}</p>
         )}
 
         <HourlyStrip periods={selected.weather?.forecast_periods} />
         <TenDayForecast weather={selected.weather} />
+        <MapCard />
         <TileGrid weather={selected.weather} />
 
         <footer className="mt-2 flex flex-col items-center gap-3 pb-8 text-xs text-white/55">

@@ -2,6 +2,7 @@ import type { Router } from 'express';
 import { Router as createRouter } from 'express';
 import {
   createLocation,
+  deleteLocation,
   getLocation,
   listLocations,
   updateWeather,
@@ -61,7 +62,8 @@ export function createLocationsRouter(options: LocationsRouterOptions = {}): Rou
           { err: error, locationId: location.id },
           'weather refresh failed after location create',
         );
-        response.status(201).json(location);
+        // The location is saved, but tell the client why it has no weather yet.
+        response.status(201).json({ ...location, weather_error: error.message });
       }
     } catch (error) {
       if (error instanceof Error && error.name === 'DuplicateLocationError') {
@@ -81,6 +83,19 @@ export function createLocationsRouter(options: LocationsRouterOptions = {}): Rou
         return;
       }
       response.json(location);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.delete('/locations/:locationId', async (request, response, next) => {
+    try {
+      const locationId = Number(request.params.locationId);
+      if (!Number.isInteger(locationId) || !(await deleteLocation(locationId))) {
+        response.status(404).json({ detail: 'Location not found' });
+        return;
+      }
+      response.status(204).end();
     } catch (error) {
       next(error);
     }

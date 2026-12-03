@@ -1,0 +1,148 @@
+/* Theme: Adaptive Weather — the palette follows the live condition and time
+   of day (set as data-sky on <html> by useAdaptiveSky): day-fair, day-cloud,
+   rain, storm, night. Inter throughout; cards tint to match the sky;
+   comfortable. Text stays white on every sky, so each card tint is dark
+   enough to keep contrast. */
+:root[data-theme='adaptive'] {
+  color-scheme: dark;
+  /* Fallback until data-sky is set. */
+  --ad-bg:
+    radial-gradient(90% 60% at 80% 0%, rgba(255, 255, 255, 0.22) 0%, transparent 60%),
+    linear-gradient(175deg, #5f7f9c 0%, #4a6580 100%);
+  --ad-card: rgba(30, 50, 72, 0.5);
+  --ad-line: rgba(255, 255, 255, 0.2);
+  --ad-accent: #9bd0ff;
+  --ad-side: rgba(10, 20, 34, 0.3);
+  --app-background: var(--ad-bg);
+}
+
+:root[data-theme='adaptive'][data-sky='day-fair'] {
+  --ad-bg:
+    radial-gradient(55% 40% at 85% 0%, rgba(255, 224, 120, 0.7) 0%, transparent 65%),
+    linear-gradient(175deg, #2f8fe0 0%, #4fb0f0 55%, #8dd0f7 100%);
+  --ad-card: rgba(14, 70, 125, 0.45);
+  --ad-line: rgba(255, 255, 255, 0.3);
+  --ad-accent: #ffe27a;
+  --ad-side: rgba(8, 50, 95, 0.3);
+}
+
+:root[data-theme='adaptive'][data-sky='day-cloud'] {
+  --ad-bg:
+    radial-gradient(80% 50% at 50% 0%, rgba(255, 255, 255, 0.28) 0%, transparent 65%),
+    linear-gradient(175deg, #6d8197 0%, #5a6f85 55%, #4b5f74 100%);
+  --ad-card: rgba(32, 46, 62, 0.5);
+  --ad-line: rgba(255, 255, 255, 0.22);
+  --ad-accent: #cfe3f5;
+  --ad-side: rgba(15, 25, 38, 0.3);
+}
+
+:root[data-theme='adaptive'][data-sky='rain'] {
+  --ad-bg:
+    repeating-linear-gradient(
+      105deg,
+      rgba(190, 215, 240, 0.07) 0 1px,
+      transparent 1px 14px
+    ),
+    linear-gradient(175deg, #3f5568 0%, #33475a 55%, #28394a 100%);
+  --ad-card: rgba(18, 32, 46, 0.6);
+  --ad-line: rgba(150, 190, 225, 0.28);
+  --ad-accent: #7cc4ff;
+  --ad-side: rgba(8, 16, 26, 0.38);
+}
+
+:root[data-theme='adaptive'][data-sky='storm'] {
+  --ad-bg:
+    radial-gradient(50% 30% at 70% 5%, rgba(255, 214, 10, 0.22) 0%, transparent 65%),
+    linear-gradient(175deg, #2b2f45 0%, #1e2234 55%, #141725 100%);
+  --ad-card: rgba(14, 16, 30, 0.68);
+  --ad-line: rgba(255, 214, 10, 0.3);
+  --ad-accent: #ffd60a;
+  --ad-side: rgba(6, 8, 18, 0.45);
+}
+
+:root[data-theme='adaptive'][data-sky='night'] {
+  --ad-bg:
+    radial-gradient(1px 1px at 15% 20%, rgba(255, 255, 255, 0.75) 50%, transparent 51%),
+    radial-gradient(1px 1px at 72% 14%, rgba(255, 255, 255, 0.65) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 45% 32%, rgba(255, 255, 255, 0.55) 50%, transparent 51%),
+    linear-gradient(180deg, #0f1a38 0%, #0a1128 60%, #060b1c 100%);
+  --ad-card: rgba(20, 32, 70, 0.55);
+  --ad-line: rgba(150, 170, 255, 0.22);
+  --ad-accent: #8fb4ff;
+  --ad-side: rgba(3, 6, 16, 0.45);
+}
+
+:root[data-theme='adaptive'] body {
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-theme='adaptive'] [class*='bg-white/['],
+[data-theme='adaptive'] [class*='bg-white/1'] {
+  background-color: var(--ad-card);
+  border-color: var(--ad-line);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18);
+  transition:
+    background-color 0.6s ease,
+    border-color 0.6s ease;
+}
+
+[data-theme='adaptive'] [class*='bg-white/['][class*='hover:']:hover {
+  filter: brightness(1.25);
+}
+
+[data-theme='adaptive'] [class*='bg-white/20'] {
+  background-color: var(--ad-card);
+  border-color: var(--ad-accent);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.12);
+}
+
+[data-theme='adaptive'] [class*='bg-white/10'],
+[data-theme='adaptive'] [class*='bg-white/15'] {
+  background-color: rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+}
+
+[data-theme='adaptive'] aside[class] {
+  background-color: var(--ad-side);
+  border-color: var(--ad-line);
+  transition: background-color 0.6s ease;
+}
+
+[data-theme='adaptive'] [class*='uppercase'] {
+  color: var(--ad-accent);
+}
+
+[data-theme='adaptive'] [class*='bg-white/90'] {
+  background-color: var(--ad-accent);
+  color: #0d1b2a;
+}
+
+[data-theme='adaptive'] button:focus-visible,
+[data-theme='adaptive'] input:focus-visible {
+  --tw-ring-color: var(--ad-accent);
+}
+
+[data-theme='adaptive'] .leaflet-container {
+  background: #243447;
+}
+
+[data-theme='adaptive'][data-sky='night'] .leaflet-tile-pane,
+[data-theme='adaptive'][data-sky='storm'] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(190deg) brightness(0.8) saturate(0.7);
+}
+
+[data-theme='adaptive'][data-sky='rain'] .leaflet-tile-pane {
+  filter: saturate(0.6) brightness(0.85);
+}
+
+[data-theme='adaptive'] .map-pin--selected .map-pin__dot {
+  background: var(--ad-accent);
+}
+
+[data-theme='adaptive'] .map-label--selected {
+  border-color: var(--ad-accent) !important;
+}
+
+[data-theme='adaptive'] ::-webkit-scrollbar-thumb {
+  background: var(--ad-line);
+}

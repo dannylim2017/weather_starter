@@ -1,6 +1,6 @@
 import { useStore } from '../state/store';
 import { CloudIcon, HomeIcon } from './icons';
-import { formatTemperature, formatTime } from './format';
+import { formatObservedAt, formatTemperature } from './format';
 import type { KeyboardEvent } from 'react';
 import type { Location } from '../types';
 
@@ -10,9 +10,9 @@ interface SidebarCardProps {
 }
 
 export function SidebarCard({ location, isHome }: SidebarCardProps) {
-  const { selectedId, select } = useStore();
+  const { selectedId, select, remove } = useStore();
   const isSelected = selectedId === location.id;
-  const observed = formatTime(location.weather.observed_at);
+  const observed = formatObservedAt(location.weather.observed_at);
   const area =
     location.weather.area || `${location.latitude.toFixed(3)}, ${location.longitude.toFixed(3)}`;
   const condition = location.weather.condition || '-';
@@ -41,7 +41,19 @@ export function SidebarCard({ location, isHome }: SidebarCardProps) {
           : 'border-white/10 bg-white/[0.07] hover:bg-white/[0.12]'
       }`}
     >
-      <div className="flex items-start justify-between gap-3 px-4 pt-3">
+      <button
+        type="button"
+        aria-label={`Delete ${area}`}
+        title="Delete location"
+        onClick={(event) => {
+          event.stopPropagation();
+          if (window.confirm(`Delete ${area}?`)) void remove(location.id);
+        }}
+        className="absolute right-2 top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-black/20 text-sm leading-none text-white/70 transition hover:bg-black/40 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/70"
+      >
+        &times;
+      </button>
+      <div className="flex items-start justify-between gap-3 pl-4 pr-9 pt-3">
         <div className="min-w-0">
           <div className="truncate text-lg font-semibold leading-tight text-white">{area}</div>
           <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-white/70">

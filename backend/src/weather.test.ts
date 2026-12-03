@@ -1,0 +1,261 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SingaporeWeatherClient, WeatherProviderError } from './weather.js';
+
+const payload = {
+  code: 0,
+  data: {
+    area_metadata: [
+      { name: 'Bishan', label_location: { latitude: 1.350772, longitude: 103.839 } },
+      { name: 'Jurong West', label_location: { latitude: 1.34039, longitude: 103.70 } },
+      { name: 'City', label_location: { latitude: 1.292, longitude: 103.844 } },
+    ],
+    items: [
+      {
+        update_timestamp: '2026-11-16T13:06:44+08:00',
+        valid_period: { text: '1.00 pm to 3.00 pm' },
+        forecasts: [
+          { area: 'Bishan', forecast: 'Cloudy' },
+          { area: 'Jurong West', forecast: 'Thundery Showers' },
+          { area: 'City', forecast: 'Partly Cloudy (Day)' },
+        ],
+      },
+    ],
+  },
+};
+
+describe('SingaporeWeatherClient.snapshotFromPayload (two-hr-forecast)', () => {
+  const client = new SingaporeWeatherClient();
+
+  it('maps the nearest forecast area to the condition card fields', () => {
+    const snapshot = client.snapshotFromPayload(payload, 1.296, 103.847);
+
+    expect(snapshot).toMatchObject({
+      condition: 'Partly Cloudy (Day)',
+      area: 'City',
+      valid_period_text: '1.00 pm to 3.00 pm',
+      observed_at: '2026-11-16T13:06:44+08:00',
+      source: 'api-open.data.gov.sg',
+    });
+  });
+
+  it('picks a different area for a different coordinate', () => {
+    const snapshot = client.snapshotFromPayload(payload, 1.34, 103.7);
+    expect(snapshot).toMatchObject({ condition: 'Thundery Showers', area: 'Jurong West' });
+  });
+
+  it('falls back to the first forecast when the nearest area has no forecast', () => {
+    const sparse = structuredClone(payload);
+    sparse.data.items[0].forecasts = [{ area: 'Bishan', forecast: 'Cloudy' }];
+
+    const snapshot = client.snapshotFromPayload(sparse, 1.296, 103.847);
+    expect(snapshot).toMatchObject({ condition: 'Cloudy', area: 'Bishan' });
+  });
+
+  it('throws a provider error for an error payload or an empty response', () => {
+    expect(() =>
+      client.snapshotFromPayload({ code: 1, errorMsg: 'boom' }, 1.3, 103.8),
+    ).toThrow(WeatherProviderError);
+    expect(() => client.snapshotFromPayload({ data: { items: [] } }, 1.3, 103.8)).toThrow(
+      'Forecast response has no items',
+    );
+  });
+});
+
+describe('SingaporeWeatherClient.fetchAirQuality (psi + pm25)', () => {
+  const regionMetadata = [
+    { name: 'north', labelLocation: { latitude: 1.41803, longitude: 103.82 } },
+    { name: 'south', labelLocation: { latitude: 1.29587, longitude: 103.82 } },
+    { name: 'east', labelLocation: { latitude: 1.35735, longitude: 103.94 } },
+    { name: 'west', labelLocation: { latitude: 1.35735, longitude: 103.7 } },
+    { name: 'central', labelLocation: { latitude: 1.35735, longitude: 103.82 } },
+  ];
+  const psi = {
+    code: 0,
+    data: {
+      regionMetadata,
+      items: [
+        {
+          updatedTimestamp: '2026-11-16T14:15:52+08:00',
+          readings: { psi_twenty_four_hourly: { south: 50, west: 55, central: 53 } },
+        },
+      ],
+    },
+  };
+  const pm25 = {
+    code: 0,
+    data: {
+      regionMetadata,
+      items: [
+        {
+          updatedTimestamp: '2026-11-16T14:15:52+08:00',
+          readings: { pm25_one_hourly: { south: 9, west: 5, central: 6 } },
+        },
+      ],
+    },
+  };
+
+  const respond = (routes: Record<string, unknown | number>) =>
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      const key = Object.keys(routes).find((route) => url.endsWith(`/${route}`));
+      const body = key ? routes[key] : 404;
+      return typeof body === 'number'
+        ? new Response('{}', { status: body })
+        : new Response(JSON.stringify(body), { status: 200 });
+    });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('returns PSI and PM2.5 for the nearest region', async () => {
+    respond({ psi, pm25 });
+    const result = await new SingaporeWeatherClient().fetchAirQuality(1.296, 103.847);
+    expect(result).toMatchObject({ psi: 50, pm25: 9, region: 'south' });
+    expect(result.timestamp).toBe('2026-11-16T14:15:52+08:00');
+  });
+
+  it('uses the west region for a western coordinate', async () => {
+    respond({ psi, pm25 });
+    const result = await new SingaporeWeatherClient().fetchAirQuality(1.34, 103.7);
+    expect(result).toMatchObject({ psi: 55, pm25: 5, region: 'west' });
+  });
+
+  it('still returns PSI when the PM2.5 request fails', async () => {
+    respond({ psi, pm25: 500 });
+    const result = await new SingaporeWeatherClient().fetchAirQuality(1.296, 103.847);
+    expect(result).toMatchObject({ psi: 50, pm25: null, region: 'south' });
+  });
+
+  it('throws when both requests fail', async () => {
+    respond({ psi: 500, pm25: 500 });
+    await expect(new SingaporeWeatherClient().fetchAirQuality(1.3, 103.8)).rejects.toThrow(
+      WeatherProviderError,
+    );
+  });
+});
+
+describe('SingaporeWeatherClient forecasts (24-hour + 4-day)', () => {
+  const twentyFour = {
+    code: 0,
+    data: {
+      records: [
+        {
+          updatedTimestamp: '2026-11-16T11:41:21+08:00',
+          general: { temperature: { low: 24, high: 33 } },
+          periods: [
+            {
+              timePeriod: { text: 'Midday to 6 pm 16 Nov' },
+              regions: { south: { text: 'Thundery Showers' }, central: { text: 'Cloudy' } },
+            },
+            {
+              timePeriod: { text: '6 pm 16 Nov to 6 am 17 Nov' },
+              regions: { central: { text: 'Cloudy' } },
+            },
+            { timePeriod: { text: '6 am to Midday 17 Nov' }, regions: {} },
+          ],
+        },
+      ],
+    },
+  };
+  const fourDay = {
+    items: [
+      {
+        update_timestamp: '2026-11-16T12:00:00+08:00',
+        forecasts: [
+          {
+            date: '2026-11-17',
+            forecast: 'Afternoon thundery showers',
+            temperature: { low: 24, high: 33 },
+          },
+          { date: '2026-11-18', forecast: 'Cloudy', temperature: { low: 25, high: 32 } },
+          { forecast: 'No date, dropped', temperature: { low: 1, high: 2 } },
+          { date: '2026-11-19', temperature: { low: 1, high: 2 } },
+        ],
+      },
+    ],
+  };
+
+  const respond = (routes: Record<string, unknown | number>) =>
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      const key = Object.keys(routes).find((route) => url.endsWith(`/${route}`));
+      const body = key ? routes[key] : 404;
+      return typeof body === 'number'
+        ? new Response('{}', { status: body })
+        : new Response(JSON.stringify(body), { status: 200 });
+    });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('maps the 24-hour forecast to the nearest region, falling back to central', async () => {
+    respond({ 'twenty-four-hr-forecast': twentyFour });
+    const result = await new SingaporeWeatherClient().fetchTwentyFourHourForecast(1.296, 103.847);
+
+    expect(result.low).toBe(24);
+    expect(result.high).toBe(33);
+    expect(result.timestamp).toBe('2026-11-16T11:41:21+08:00');
+    // south is the nearest region; the second period only has central; the third has none.
+    expect(result.periods).toEqual([
+      { label: 'Midday to 6 pm 16 Nov', forecast: 'Thundery Showers' },
+      { label: '6 pm 16 Nov to 6 am 17 Nov', forecast: 'Cloudy' },
+    ]);
+  });
+
+  it('returns nulls for a 24-hour response with no records', async () => {
+    respond({ 'twenty-four-hr-forecast': { code: 0, data: { records: [] } } });
+    const result = await new SingaporeWeatherClient().fetchTwentyFourHourForecast(1.3, 103.8);
+    expect(result).toEqual({ low: null, high: null, periods: [], timestamp: null });
+  });
+
+  it('maps the 4-day forecast and drops entries without a date or text', async () => {
+    respond({ '4-day-weather-forecast': fourDay });
+    const result = await new SingaporeWeatherClient().fetchFourDayForecast();
+
+    expect(result.timestamp).toBe('2026-11-16T12:00:00+08:00');
+    expect(result.days).toEqual([
+      {
+        date: '2026-11-17',
+        forecast: 'Afternoon thundery showers',
+        temperature_low_c: 24,
+        temperature_high_c: 33,
+      },
+      { date: '2026-11-18', forecast: 'Cloudy', temperature_low_c: 25, temperature_high_c: 32 },
+    ]);
+  });
+
+  it('propagates a provider error for the 4-day forecast', async () => {
+    respond({ '4-day-weather-forecast': 500 });
+    await expect(new SingaporeWeatherClient().fetchFourDayForecast()).rejects.toThrow(
+      WeatherProviderError,
+    );
+  });
+
+  it('fills forecast fields in getCurrentWeather when the other sources fail', async () => {
+    respond({
+      'two-hr-forecast': 500,
+      'twenty-four-hr-forecast': twentyFour,
+      '4-day-weather-forecast': fourDay,
+    });
+    const snapshot = await new SingaporeWeatherClient().getCurrentWeather(1.296, 103.847);
+
+    expect(snapshot.condition).toBe('Unavailable');
+    expect(snapshot.forecast_low_c).toBe(24);
+    expect(snapshot.forecast_high_c).toBe(33);
+    expect(snapshot.forecast_periods).toHaveLength(2);
+    expect(snapshot.daily_forecast).toHaveLength(2);
+    expect(snapshot.temperature_c).toBeNull();
+  });
+
+  it('throws the provider error from getCurrentWeather when every source fails', async () => {
+    respond({});
+    await expect(new SingaporeWeatherClient().getCurrentWeather(1.3, 103.8)).rejects.toThrow(
+      new WeatherProviderError('Weather provider returned HTTP 404'),
+    );
+  });
+
+  it('reports an unreachable provider when fetch itself fails', async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('fetch failed'));
+    await expect(new SingaporeWeatherClient().getCurrentWeather(1.3, 103.8)).rejects.toThrow(
+      'Unable to reach weather provider',
+    );
+  });
+});

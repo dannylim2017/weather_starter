@@ -1,0 +1,122 @@
+/* Theme: Pastel Soft — peach, mint and lavender with warm gray text,
+   rounded display type, pill-shaped cards, airy */
+:root[data-theme='pastel-soft'] {
+  color-scheme: light;
+  --app-background:
+    radial-gradient(50% 40% at 10% 5%, rgba(255, 205, 180, 0.8) 0%, transparent 70%),
+    radial-gradient(50% 40% at 95% 25%, rgba(200, 185, 255, 0.7) 0%, transparent 70%),
+    radial-gradient(60% 50% at 30% 100%, rgba(185, 240, 215, 0.8) 0%, transparent 70%),
+    #fff6f0;
+  --ps-ink: #5b4e4a;
+  --ps-soft: rgba(91, 78, 74, 0.72);
+  --ps-faint: rgba(91, 78, 74, 0.52);
+  --ps-card: rgba(255, 255, 255, 0.72);
+  --ps-peach: #ffb89a;
+}
+
+:root[data-theme='pastel-soft'] body {
+  font-family: 'Quicksand', ui-rounded, system-ui, sans-serif;
+  color: var(--ps-ink);
+}
+
+[data-theme='pastel-soft'] [class*='text-white'] {
+  color: var(--ps-ink);
+}
+
+[data-theme='pastel-soft'] [class*='text-white/'] {
+  color: var(--ps-soft);
+}
+
+[data-theme='pastel-soft'] [class*='text-white/4'],
+[data-theme='pastel-soft'] [class*='text-white/5'] {
+  color: var(--ps-faint);
+}
+
+[data-theme='pastel-soft'] h1,
+[data-theme='pastel-soft'] [class*='text-[6.5rem]'] {
+  font-family: 'Fredoka', 'Quicksand', sans-serif;
+  font-weight: 400;
+}
+
+[data-theme='pastel-soft'] [class*='bg-white/['],
+[data-theme='pastel-soft'] [class*='bg-white/1'],
+[data-theme='pastel-soft'] [class*='bg-white/2'] {
+  background-color: var(--ps-card);
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 8px 24px rgba(200, 150, 130, 0.18),
+    inset 0 2px 6px rgba(255, 255, 255, 0.8);
+}
+
+[data-theme='pastel-soft'] [class*='rounded-2xl'] {
+  border-radius: 1.75rem !important;
+}
+
+[data-theme='pastel-soft'] [class*='bg-white/['][class*='hover:']:hover {
+  background-color: rgba(255, 255, 255, 0.95);
+}
+
+[data-theme='pastel-soft'] [class*='bg-white/20'] {
+  background-color: #ffe6d8;
+  border-color: var(--ps-peach);
+}
+
+[data-theme='pastel-soft'] [class*='bg-white/10'],
+[data-theme='pastel-soft'] [class*='bg-white/15'] {
+  background-color: rgba(180, 150, 220, 0.22);
+  box-shadow: none;
+}
+
+[data-theme='pastel-soft'] [class*='bg-black/'] {
+  background-color: rgba(91, 78, 74, 0.12);
+}
+
+[data-theme='pastel-soft'] aside {
+  background-color: rgba(255, 255, 255, 0.35);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+[data-theme='pastel-soft'] [class*='uppercase'] {
+  color: #b08968;
+}
+
+[data-theme='pastel-soft'] input::placeholder {
+  color: var(--ps-faint);
+}
+
+[data-theme='pastel-soft'] [class*='bg-white/90'] {
+  background-color: var(--ps-peach);
+  color: #5b2f1f;
+  border-radius: 9999px;
+}
+
+[data-theme='pastel-soft'] [class*='bg-white/90']:hover {
+  background-color: #ff9f7a;
+}
+
+[data-theme='pastel-soft'] button:focus-visible,
+[data-theme='pastel-soft'] input:focus-visible {
+  --tw-ring-color: #c3a6f2;
+}
+
+[data-theme='pastel-soft'] .leaflet-tile-pane {
+  filter: saturate(0.6) brightness(1.08) sepia(0.15);
+}
+
+[data-theme='pastel-soft'] .leaflet-container {
+  background: #e8def8;
+}
+
+[data-theme='pastel-soft'] .leaflet-tooltip.map-label {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ps-ink);
+  border-color: #f1d3c4;
+}
+
+[data-theme='pastel-soft'] .map-pin--selected .map-pin__dot {
+  background: var(--ps-peach);
+}
+
+[data-theme='pastel-soft'] ::-webkit-scrollbar-thumb {
+  background: rgba(180, 150, 220, 0.45);
+}

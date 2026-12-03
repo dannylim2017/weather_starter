@@ -181,10 +181,82 @@ export class SingaporeWeatherClient {
   ) {}
 
   async getCurrentWeather(latitude: number, longitude: number): Promise<WeatherSnapshot> {
-    const forecastPayload = await this.fetchLatestForecastPayload().catch(() => null);
-    return forecastPayload
-      ? this.snapshotFromPayload(forecastPayload, latitude, longitude)
-      : this.emptyForecastSnapshot();
+    // Sequential on purpose: data.gov.sg rate-limits bursts of parallel requests (HTTP 429)
+    // when no API key is configured, which would leave most fields empty.
+    const settle = async <T>(task: () => Promise<T>): Promise<PromiseSettledResult<T>> =>
+      task().then(
+        (value) => ({ status: 'fulfilled', value }) as const,
+        (reason: unknown) => ({ status: 'rejected', reason }) as const,
+      );
+    const forecast = await settle(() => this.fetchLatestForecastPayload());
+    const temperature = await settle(() =>
+      this.fetchNearestReading('air-temperature', latitude, longitude),
+    );
+    const humidity = await settle(() =>
+      this.fetchNearestReading('relative-humidity', latitude, longitude),
+    );
+    const rainfall = await settle(() => this.fetchNearestReading('rainfall', latitude, longitude));
+    const windSpeed = await settle(() =>
+      this.fetchNearestReading('wind-speed', latitude, longitude),
+    );
+    const windDirection = await settle(() =>
+      this.fetchNearestReading('wind-direction', latitude, longitude),
+    );
+    const uv = await settle(() => this.fetchUvIndex());
+    const air = await settle(() => this.fetchAirQuality(latitude, longitude));
+    const today = await settle(() => this.fetchTwentyFourHourForecast(latitude, longitude));
+    const days = await settle(() => this.fetchFourDayForecast());
+
+    // If every source failed, there is nothing worth saving: surface the provider error so the
+    // caller can report it (refresh returns 502) instead of overwriting data with 'Unavailable'.
+    const results = [
+      forecast,
+      temperature,
+      humidity,
+      rainfall,
+      windSpeed,
+      windDirection,
+      uv,
+      air,
+      today,
+      days,
+    ];
+    if (results.every((result) => result.status === 'rejected')) {
+      const reasons = results.map((result) => (result as PromiseRejectedResult).reason);
+      const providerError = reasons.find((reason) => reason instanceof WeatherProviderError);
+      throw providerError ?? new WeatherProviderError('Weather provider is unavailable');
+    }
+
+    let snapshot = this.emptyForecastSnapshot();
+    if (forecast.status === 'fulfilled') {
+      try {
+        snapshot = this.snapshotFromPayload(forecast.value, latitude, longitude);
+      } catch {
+        // keep the empty snapshot; other sources may still fill in values
+      }
+    }
+
+    if (temperature.status === 'fulfilled') snapshot.temperature_c = temperature.value.value;
+    if (humidity.status === 'fulfilled') snapshot.humidity_percent = humidity.value.value;
+    if (rainfall.status === 'fulfilled') snapshot.rainfall_mm = rainfall.value.value;
+    if (windSpeed.status === 'fulfilled') snapshot.wind_speed_knots = windSpeed.value.value;
+    if (windDirection.status === 'fulfilled') {
+      snapshot.wind_direction_degrees = windDirection.value.value;
+    }
+    if (uv.status === 'fulfilled') snapshot.uv_index = uv.value.value;
+    if (air.status === 'fulfilled') {
+      snapshot.psi_twenty_four_hourly = air.value.psi;
+      snapshot.pm25_one_hourly = air.value.pm25;
+      snapshot.air_quality_region = air.value.region;
+    }
+    if (today.status === 'fulfilled') {
+      snapshot.forecast_low_c = today.value.low;
+      snapshot.forecast_high_c = today.value.high;
+      snapshot.forecast_periods = today.value.periods;
+    }
+    if (days.status === 'fulfilled') snapshot.daily_forecast = days.value.days;
+
+    return snapshot;
   }
 
   async fetchLatestForecastPayload(): Promise<ForecastPayload> {
@@ -256,21 +328,37 @@ export class SingaporeWeatherClient {
     region: string | null;
     timestamp: string | null;
   }> {
-    const [psiPayload, pm25Payload] = await Promise.all([
-      this.fetchJson<PsiPayload>(`${this.apiBaseUrl()}/v2/real-time/api/psi`),
-      this.fetchJson<PsiPayload>(`${this.apiBaseUrl()}/v2/real-time/api/pm25`),
-    ]);
-    for (const payload of [psiPayload, pm25Payload]) {
+    // Fetch sequentially (keyless tier rate-limits bursts) and independently, so a failure in
+    // one dataset still leaves the other available.
+    const load = async (endpoint: 'psi' | 'pm25'): Promise<PsiPayload> => {
+      const payload = await this.fetchJson<PsiPayload>(
+        `${this.apiBaseUrl()}/v2/real-time/api/${endpoint}`,
+      );
       if (payload.code !== undefined && payload.code !== 0) {
         throw new WeatherProviderError(
           payload.errorMsg ?? 'Weather provider returned an air quality error',
         );
       }
-    }
+      return payload;
+    };
+    const [psiResult, pm25Result] = [
+      await load('psi').then(
+        (value) => ({ ok: true, value }) as const,
+        (error: unknown) => ({ ok: false, error }) as const,
+      ),
+      await load('pm25').then(
+        (value) => ({ ok: true, value }) as const,
+        (error: unknown) => ({ ok: false, error }) as const,
+      ),
+    ];
+    if (!psiResult.ok && !pm25Result.ok) throw psiResult.error;
 
-    const region = nearestRegionName(psiPayload.data?.regionMetadata ?? [], latitude, longitude);
-    const psiItem = psiPayload.data?.items?.[0];
-    const pm25Item = pm25Payload.data?.items?.[0];
+    const psiPayload = psiResult.ok ? psiResult.value : undefined;
+    const pm25Payload = pm25Result.ok ? pm25Result.value : undefined;
+    const regions = psiPayload?.data?.regionMetadata ?? pm25Payload?.data?.regionMetadata ?? [];
+    const region = nearestRegionName(regions, latitude, longitude);
+    const psiItem = psiPayload?.data?.items?.[0];
+    const pm25Item = pm25Payload?.data?.items?.[0];
     return {
       psi: valueForRegion(psiItem?.readings?.psi_twenty_four_hourly, region),
       pm25: valueForRegion(pm25Item?.readings?.pm25_one_hourly, region),
@@ -342,6 +430,19 @@ export class SingaporeWeatherClient {
   }
 
   private async fetchJson<T>(url: string): Promise<T> {
+    const maxAttempts = 4;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await this.fetchJsonOnce<T>(url);
+      } catch (error) {
+        const rateLimited = error instanceof WeatherProviderError && error.message.includes('429');
+        if (!rateLimited || attempt >= maxAttempts) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+      }
+    }
+  }
+
+  private async fetchJsonOnce<T>(url: string): Promise<T> {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), this.options.timeoutMs ?? 8000);
 

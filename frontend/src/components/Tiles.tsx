@@ -1,4 +1,5 @@
 import { CloudIcon, DropletIcon, SunIcon, ThermometerIcon, TrendIcon, WindIcon } from './icons';
+import { formatObservedAt } from './format';
 import type { ReactNode } from 'react';
 import type { WeatherSnapshot } from '../types';
 
@@ -74,9 +75,23 @@ function airQualityLabel(psi: number | null | undefined): string {
   return 'Hazardous';
 }
 
+// NEA 1-hour PM2.5 bands (ug/m3).
+function pm25Label(pm25: number | null | undefined): string {
+  if (!isFiniteNumber(pm25)) return 'Unavailable';
+  if (pm25 <= 55) return 'Normal';
+  if (pm25 <= 150) return 'Elevated';
+  if (pm25 <= 250) return 'High';
+  return 'Very high';
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export function AirQualityTile({ weather }: WeatherProps) {
   const psi = formatNumber(weather?.psi_twenty_four_hourly);
   const pm25 = formatNumber(weather?.pm25_one_hourly);
+  const region = weather?.air_quality_region ? capitalize(weather.air_quality_region) : null;
 
   return (
     <TileShell
@@ -84,9 +99,22 @@ export function AirQualityTile({ weather }: WeatherProps) {
       title="Air Quality"
       className="col-span-2"
     >
-      <div className="text-4xl font-light leading-none text-white/95">{psi}</div>
-      <div className="mt-1 text-base text-white/85">
-        {airQualityLabel(weather?.psi_twenty_four_hourly)}
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <div className="text-4xl font-light leading-none tabular-nums text-white/95">{psi}</div>
+          <div className="mt-1 text-base text-white/85">
+            {airQualityLabel(weather?.psi_twenty_four_hourly)}
+          </div>
+          <div className="text-[11px] uppercase tracking-wide text-white/50">24-hour PSI</div>
+        </div>
+        <div className="text-right">
+          <div className="text-2xl font-light leading-none tabular-nums text-white/90">
+            {pm25}
+            <span className="ml-1 text-xs text-white/55">ug/m3</span>
+          </div>
+          <div className="mt-1 text-sm text-white/80">{pm25Label(weather?.pm25_one_hourly)}</div>
+          <div className="text-[11px] uppercase tracking-wide text-white/50">1-hour PM2.5</div>
+        </div>
       </div>
       <ScaleBar
         value={weather?.psi_twenty_four_hourly}
@@ -94,7 +122,7 @@ export function AirQualityTile({ weather }: WeatherProps) {
         gradientClass="bg-gradient-to-r from-emerald-400 via-yellow-300 via-orange-400 to-red-500"
       />
       <p className="mt-3 text-xs leading-snug text-white/70">
-        PM2.5 {pm25} ug/m3 · {weather?.air_quality_region ?? 'nearest'} region
+        {region ? `${region} region` : 'Nearest region'} · NEA regional readings.
       </p>
     </TileShell>
   );
@@ -244,9 +272,45 @@ export function AveragesTile({ weather }: WeatherProps) {
   );
 }
 
+function isFairCondition(condition: string | null | undefined): boolean {
+  return /fair|sunny|clear/i.test(condition ?? '');
+}
+
+export function ConditionTile({ weather }: WeatherProps) {
+  const condition = weather?.condition || 'Unavailable';
+  const observed = formatObservedAt(weather?.observed_at);
+  const Icon = isFairCondition(condition) ? SunIcon : CloudIcon;
+  const iconColor = isFairCondition(condition) ? 'text-amber-300' : 'text-white/85';
+
+  return (
+    <TileShell
+      icon={<CloudIcon className="h-3.5 w-3.5" />}
+      title="Condition"
+      className="col-span-2 lg:col-span-4"
+    >
+      <div className="flex items-center gap-4">
+        <Icon className={`h-12 w-12 shrink-0 ${iconColor}`} />
+        <div className="min-w-0">
+          <div className="truncate text-3xl font-light leading-tight text-white/95">
+            {condition}
+          </div>
+          <div className="mt-1 text-sm text-white/80">
+            {weather?.area ? `${weather.area} area` : 'Nearest forecast area unavailable'}
+            {weather?.valid_period_text ? ` · ${weather.valid_period_text}` : ''}
+          </div>
+        </div>
+      </div>
+      <p className="mt-3 text-xs leading-snug text-white/70">
+        2-hour nowcast from NEA{observed ? ` · Updated ${observed}` : ''}.
+      </p>
+    </TileShell>
+  );
+}
+
 export function TileGrid({ weather }: WeatherProps) {
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <ConditionTile weather={weather} />
       <AirQualityTile weather={weather} />
       <WindTile weather={weather} />
       <UVTile weather={weather} />

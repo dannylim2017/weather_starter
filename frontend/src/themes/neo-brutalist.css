@@ -1,0 +1,130 @@
+/* Theme: Neo-Brutalist — saturated yellow/pink/blue on off-white, heavy
+   type, thick black borders, hard offset shadows, comfortable */
+:root[data-theme='neo-brutalist'] {
+  color-scheme: light;
+  --app-background: #fff7e0;
+  --nb-ink: #111;
+  --nb-yellow: #ffd23f;
+  --nb-pink: #ff6fb5;
+  --nb-blue: #4cc9f0;
+}
+
+:root[data-theme='neo-brutalist'] body {
+  font-family: 'Space Mono', ui-monospace, Consolas, monospace;
+  color: var(--nb-ink);
+}
+
+[data-theme='neo-brutalist'] [class*='text-white'] {
+  color: var(--nb-ink);
+}
+
+[data-theme='neo-brutalist'] [class*='text-white/'] {
+  color: rgba(17, 17, 17, 0.75);
+}
+
+[data-theme='neo-brutalist'] h1,
+[data-theme='neo-brutalist'] [class*='text-[6.5rem]'] {
+  font-family: 'Archivo Black', 'Space Mono', sans-serif;
+  font-weight: 400;
+}
+
+[data-theme='neo-brutalist'] [class*='text-[6.5rem]'] {
+  -webkit-text-stroke: 2px var(--nb-ink);
+  color: var(--nb-pink);
+  text-shadow: 5px 5px 0 var(--nb-ink);
+}
+
+[data-theme='neo-brutalist'] [class*='rounded']:not(.map-pin__dot) {
+  border-radius: 4px !important;
+}
+
+[data-theme='neo-brutalist'] [class*='bg-white/['],
+[data-theme='neo-brutalist'] [class*='bg-white/1'],
+[data-theme='neo-brutalist'] [class*='bg-white/2'] {
+  background-color: #fff;
+  border: 3px solid var(--nb-ink);
+  box-shadow: 5px 5px 0 var(--nb-ink);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-theme='neo-brutalist'] section[class*='bg-white/['] {
+  border-radius: 4px;
+}
+
+[data-theme='neo-brutalist'] [class*='bg-white/['][class*='hover:']:hover {
+  background-color: var(--nb-yellow);
+  transform: translate(-1px, -1px);
+  box-shadow: 7px 7px 0 var(--nb-ink);
+}
+
+[data-theme='neo-brutalist'] [class*='bg-white/20'] {
+  background-color: var(--nb-yellow);
+}
+
+[data-theme='neo-brutalist'] [class*='bg-white/10'],
+[data-theme='neo-brutalist'] [class*='bg-white/15'] {
+  background-color: rgba(17, 17, 17, 0.12);
+  border: 0;
+  box-shadow: none;
+}
+
+[data-theme='neo-brutalist'] :not(aside)[class*='bg-black/'] {
+  background-color: var(--nb-pink);
+  color: var(--nb-ink);
+}
+
+[data-theme='neo-brutalist'] [class*='border-white'] {
+  border-color: var(--nb-ink);
+}
+
+[data-theme='neo-brutalist'] aside[class] {
+  background-color: var(--nb-blue);
+  border-right: 4px solid var(--nb-ink);
+}
+
+[data-theme='neo-brutalist'] [class*='uppercase'] {
+  font-weight: 700;
+  color: var(--nb-ink);
+}
+
+[data-theme='neo-brutalist'] input::placeholder {
+  color: rgba(17, 17, 17, 0.55);
+}
+
+[data-theme='neo-brutalist'] [class*='bg-white/90'] {
+  background-color: var(--nb-pink);
+  color: var(--nb-ink);
+  font-weight: 700;
+}
+
+[data-theme='neo-brutalist'] button:focus-visible,
+[data-theme='neo-brutalist'] input:focus-visible {
+  --tw-ring-color: var(--nb-ink);
+  --tw-ring-offset-width: 2px;
+}
+
+[data-theme='neo-brutalist'] .leaflet-container {
+  background: var(--nb-blue);
+}
+
+[data-theme='neo-brutalist'] .leaflet-tile-pane {
+  filter: saturate(1.4) contrast(1.05);
+}
+
+[data-theme='neo-brutalist'] .leaflet-tooltip.map-label {
+  background: var(--nb-yellow);
+  color: var(--nb-ink);
+  border: 2px solid var(--nb-ink);
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 var(--nb-ink);
+}
+
+[data-theme='neo-brutalist'] .map-pin--selected .map-pin__dot {
+  background: var(--nb-pink);
+}
+
+[data-theme='neo-brutalist'] ::-webkit-scrollbar-thumb {
+  background: var(--nb-ink);
+  border-radius: 0;
+}

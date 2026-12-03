@@ -1,0 +1,108 @@
+/* Theme: Retro Terminal — black CRT, phosphor green, monospace, square
+   bordered boxes, dense */
+:root[data-theme='retro-terminal'] {
+  color-scheme: dark;
+  font-size: 14px;
+  --app-background:
+    repeating-linear-gradient(0deg, rgba(0, 255, 100, 0.035) 0 1px, transparent 1px 3px),
+    radial-gradient(100% 80% at 50% 40%, #04140a 0%, #000 100%);
+  --rt-green: #33ff66;
+  --rt-dim: rgba(51, 255, 102, 0.65);
+  --rt-line: rgba(51, 255, 102, 0.45);
+}
+
+:root[data-theme='retro-terminal'] body {
+  font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  color: var(--rt-green);
+  text-shadow: 0 0 5px rgba(51, 255, 102, 0.45);
+}
+
+[data-theme='retro-terminal'] [class*='text-white'] {
+  color: var(--rt-green);
+}
+
+[data-theme='retro-terminal'] [class*='text-white/'] {
+  color: var(--rt-dim);
+}
+
+[data-theme='retro-terminal'] [class*='rounded']:not(.map-pin__dot) {
+  border-radius: 0 !important;
+}
+
+[data-theme='retro-terminal'] [class*='bg-white/['],
+[data-theme='retro-terminal'] [class*='bg-white/1'],
+[data-theme='retro-terminal'] [class*='bg-white/2'] {
+  background-color: rgba(0, 20, 8, 0.85);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-theme='retro-terminal'] [class*='border-white'],
+[data-theme='retro-terminal'] aside {
+  border-color: var(--rt-line);
+}
+
+[data-theme='retro-terminal'] [class*='bg-white/['][class*='hover:']:hover {
+  background-color: rgba(51, 255, 102, 0.15);
+}
+
+[data-theme='retro-terminal'] [class*='bg-white/20'] {
+  background-color: rgba(51, 255, 102, 0.18);
+  border-color: var(--rt-green);
+}
+
+[data-theme='retro-terminal'] aside {
+  background-color: rgba(0, 8, 3, 0.9);
+}
+
+[data-theme='retro-terminal'] h1,
+[data-theme='retro-terminal'] [class*='text-[6.5rem]'],
+[data-theme='retro-terminal'] [class*='text-5xl'],
+[data-theme='retro-terminal'] [class*='text-4xl'] {
+  font-family: 'VT323', 'IBM Plex Mono', monospace;
+  font-weight: 400;
+}
+
+[data-theme='retro-terminal'] [class*='uppercase'] {
+  letter-spacing: 0.14em;
+}
+
+[data-theme='retro-terminal'] [class*='uppercase']::before {
+  content: '> ';
+}
+
+[data-theme='retro-terminal'] [class*='bg-white/90'] {
+  background-color: var(--rt-green);
+  color: #002b0e;
+  text-shadow: none;
+}
+
+[data-theme='retro-terminal'] button:focus-visible,
+[data-theme='retro-terminal'] input:focus-visible {
+  --tw-ring-color: var(--rt-green);
+}
+
+[data-theme='retro-terminal'] .leaflet-container {
+  background: #020a05;
+}
+
+[data-theme='retro-terminal'] .leaflet-tile-pane {
+  filter: grayscale(1) invert(1) brightness(0.7) sepia(1) hue-rotate(75deg) saturate(3);
+}
+
+[data-theme='retro-terminal'] .map-pin--selected .map-pin__dot {
+  background: var(--rt-green);
+}
+
+[data-theme='retro-terminal'] .leaflet-tooltip.map-label {
+  background: #000;
+  border-radius: 0;
+  border-color: var(--rt-line);
+  color: var(--rt-green);
+}
+
+[data-theme='retro-terminal'] ::-webkit-scrollbar-thumb {
+  background: var(--rt-line);
+  border-radius: 0;
+}

@@ -3,9 +3,13 @@ import {
   listLocations,
   createLocation,
   refreshLocation,
+  deleteLocation,
   logInteraction,
 } from '../api';
 import type { CreateLocationPayload, Location, ProviderProps, StoreValue } from '../types';
+import { isStale } from '../weatherAge';
+
+type RefreshTrigger = 'manual' | 'auto';
 
 const StoreContext = createContext<StoreValue | null>(null);
 
@@ -31,12 +35,50 @@ export function StoreProvider({ children }: ProviderProps) {
     }
   }, []);
 
+  const runRefresh = useCallback(
+    async (id: number, trigger: RefreshTrigger) => {
+      setRefreshingId(id);
+      if (trigger === 'manual') setError(null);
+      logInteraction(
+        trigger === 'manual' ? 'location_refresh_clicked' : 'location_auto_refresh_started',
+        { locationId: id },
+      );
+      try {
+        await refreshLocation(id);
+        await load();
+        logInteraction('location_refreshed', { locationId: id, trigger });
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        setError(
+          trigger === 'auto'
+            ? new Error(`Showing saved weather; it could not be updated: ${message}`)
+            : err,
+        );
+        logInteraction('location_refresh_failed', { locationId: id, trigger, error: message });
+      } finally {
+        setRefreshingId(null);
+      }
+    },
+    [load],
+  );
+
   useEffect(() => {
+    // StrictMode runs this effect twice in dev; the flag stops the first run from also refreshing.
+    let cancelled = false;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- load-on-mount syncs API → React state
-    load().then((next) => {
+    load().then(async (next) => {
+      if (cancelled) return;
       if (next.length > 0) setSelectedId((current) => current ?? next[0].id);
+      // One at a time: each refresh makes ~10 calls to NEA, whose keyless tier rate-limits bursts.
+      for (const location of next) {
+        if (cancelled) return;
+        if (isStale(location.weather.observed_at)) await runRefresh(location.id, 'auto');
+      }
     });
-  }, [load]);
+    return () => {
+      cancelled = true;
+    };
+  }, [load, runRefresh]);
 
   const effectiveSelectedId = (() => {
     if (locations.length === 0) return null;
@@ -53,6 +95,9 @@ export function StoreProvider({ children }: ProviderProps) {
         const targetId = created?.id ?? next[next.length - 1]?.id;
         if (targetId) setSelectedId(targetId);
         setIsAdding(false);
+        if (created?.weather_error) {
+          setError(new Error(`Location added, but weather could not load: ${created.weather_error}`));
+        }
         logInteraction('location_created', {
           locationId: targetId,
           latitude: created.latitude,
@@ -71,23 +116,22 @@ export function StoreProvider({ children }: ProviderProps) {
     [load],
   );
 
-  const refresh = useCallback(
+  const refresh = useCallback((id: number) => runRefresh(id, 'manual'), [runRefresh]);
+
+  const remove = useCallback(
     async (id: number) => {
-      setRefreshingId(id);
       setError(null);
-      logInteraction('location_refresh_clicked', { locationId: id });
+      logInteraction('location_delete_clicked', { locationId: id });
       try {
-        await refreshLocation(id);
+        await deleteLocation(id);
         await load();
-        logInteraction('location_refreshed', { locationId: id });
+        logInteraction('location_deleted', { locationId: id });
       } catch (err) {
         setError(err);
-        logInteraction('location_refresh_failed', {
+        logInteraction('location_delete_failed', {
           locationId: id,
           error: err instanceof Error ? err.message : 'Unknown error',
         });
-      } finally {
-        setRefreshingId(null);
       }
     },
     [load],
@@ -100,6 +144,7 @@ export function StoreProvider({ children }: ProviderProps) {
     isLoading,
     refreshingId,
     error,
+    clearError: () => setError(null),
     select: setSelectedId,
     setAdding: (nextIsAdding) => {
       setIsAdding(nextIsAdding);
@@ -107,6 +152,7 @@ export function StoreProvider({ children }: ProviderProps) {
     },
     create,
     refresh,
+    remove,
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

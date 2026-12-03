@@ -1,0 +1,132 @@
+/* Theme: Paper Almanac — cream stock, ink brown, brick-red accents, serif
+   type, double-rule borders */
+:root[data-theme='paper-almanac'] {
+  color-scheme: light;
+  --app-background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 250, 235, 0.9) 0%, transparent 70%),
+    repeating-linear-gradient(45deg, rgba(120, 90, 50, 0.025) 0 2px, transparent 2px 5px),
+    #efe4c8;
+  --pa-ink: #3a2a1a;
+  --pa-soft: rgba(58, 42, 26, 0.7);
+  --pa-faint: rgba(58, 42, 26, 0.52);
+  --pa-red: #a63a2a;
+  --pa-paper: #f8f0da;
+  --pa-line: rgba(58, 42, 26, 0.5);
+}
+
+:root[data-theme='paper-almanac'] body {
+  font-family: 'Lora', Georgia, serif;
+  color: var(--pa-ink);
+}
+
+[data-theme='paper-almanac'] [class*='text-white'] {
+  color: var(--pa-ink);
+}
+
+[data-theme='paper-almanac'] [class*='text-white/'] {
+  color: var(--pa-soft);
+}
+
+[data-theme='paper-almanac'] [class*='text-white/4'],
+[data-theme='paper-almanac'] [class*='text-white/5'] {
+  color: var(--pa-faint);
+}
+
+[data-theme='paper-almanac'] h1,
+[data-theme='paper-almanac'] [class*='text-[6.5rem]'],
+[data-theme='paper-almanac'] [class*='text-5xl'],
+[data-theme='paper-almanac'] [class*='text-4xl'] {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 600;
+}
+
+[data-theme='paper-almanac'] [class*='uppercase'] {
+  font-variant: small-caps;
+  text-transform: none;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  color: var(--pa-red);
+}
+
+[data-theme='paper-almanac'] [class*='bg-white/['],
+[data-theme='paper-almanac'] [class*='bg-white/1'],
+[data-theme='paper-almanac'] [class*='bg-white/2'] {
+  background-color: var(--pa-paper);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+[data-theme='paper-almanac'] [class*='border-white'] {
+  border-color: var(--pa-line);
+}
+
+[data-theme='paper-almanac'] section[class*='rounded'],
+[data-theme='paper-almanac'] div[class*='rounded-2xl'],
+[data-theme='paper-almanac'] button[class*='rounded-2xl'] {
+  border-radius: 4px;
+  border: 3px double var(--pa-line);
+}
+
+[data-theme='paper-almanac'] [class*='bg-white/['][class*='hover:']:hover {
+  background-color: #fff8e4;
+}
+
+[data-theme='paper-almanac'] [class*='bg-white/20'] {
+  background-color: #f0dfb8;
+  border-color: var(--pa-red);
+}
+
+[data-theme='paper-almanac'] [class*='bg-white/10'],
+[data-theme='paper-almanac'] [class*='bg-white/15'] {
+  background-color: rgba(58, 42, 26, 0.1);
+}
+
+[data-theme='paper-almanac'] [class*='bg-black/'] {
+  background-color: rgba(58, 42, 26, 0.12);
+}
+
+[data-theme='paper-almanac'] aside {
+  background-color: rgba(222, 205, 165, 0.55);
+  border-color: var(--pa-line);
+}
+
+[data-theme='paper-almanac'] input::placeholder {
+  color: var(--pa-faint);
+}
+
+[data-theme='paper-almanac'] [class*='bg-white/90'] {
+  background-color: var(--pa-red);
+  color: #fff8e4;
+}
+
+[data-theme='paper-almanac'] [class*='bg-white/90']:hover {
+  background-color: #8a2f21;
+}
+
+[data-theme='paper-almanac'] button:focus-visible,
+[data-theme='paper-almanac'] input:focus-visible {
+  --tw-ring-color: var(--pa-red);
+}
+
+[data-theme='paper-almanac'] .leaflet-tile-pane {
+  filter: sepia(0.6) saturate(0.8);
+}
+
+[data-theme='paper-almanac'] .leaflet-container {
+  background: #e3d4ae;
+}
+
+[data-theme='paper-almanac'] .leaflet-tooltip.map-label {
+  background: var(--pa-paper);
+  color: var(--pa-ink);
+  border-color: var(--pa-line);
+}
+
+[data-theme='paper-almanac'] .map-pin--selected .map-pin__dot {
+  background: var(--pa-red);
+}
+
+[data-theme='paper-almanac'] ::-webkit-scrollbar-thumb {
+  background: rgba(58, 42, 26, 0.3);
+}

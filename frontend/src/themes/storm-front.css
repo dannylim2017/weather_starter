@@ -1,0 +1,122 @@
+/* Theme: Storm Front — slate/charcoal with lightning yellow and electric
+   blue, condensed type, clipped-corner cards, strong shadows, dense */
+:root[data-theme='storm-front'] {
+  color-scheme: dark;
+  font-size: 14.5px;
+  --app-background:
+    radial-gradient(70% 40% at 70% -5%, rgba(80, 140, 255, 0.28) 0%, transparent 65%),
+    linear-gradient(180deg, #2b323b 0%, #1d2229 55%, #14181d 100%);
+  --sf-yellow: #ffd60a;
+  --sf-blue: #3ea0ff;
+  --sf-card: rgba(20, 24, 30, 0.88);
+  --sf-line: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme='storm-front'] body {
+  font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', sans-serif;
+  letter-spacing: 0.01em;
+}
+
+[data-theme='storm-front'] [class*='rounded']:not(.map-pin__dot) {
+  border-radius: 0 !important;
+}
+
+[data-theme='storm-front'] section[class*='bg-white/['],
+[data-theme='storm-front'] [class*='bg-white/['][class*='rounded-2xl'] {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+[data-theme='storm-front'] [class*='bg-white/['],
+[data-theme='storm-front'] [class*='bg-white/1'],
+[data-theme='storm-front'] [class*='bg-white/2'] {
+  background-color: var(--sf-card);
+  border-color: var(--sf-line);
+  border-left: 3px solid var(--sf-blue);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-theme='storm-front'] [class*='bg-white/['][class*='hover:']:hover {
+  background-color: rgba(40, 48, 60, 0.95);
+  border-left-color: var(--sf-yellow);
+}
+
+[data-theme='storm-front'] [class*='bg-white/20'] {
+  background-color: rgba(255, 214, 10, 0.12);
+  border-color: var(--sf-yellow);
+  border-left-color: var(--sf-yellow);
+}
+
+[data-theme='storm-front'] [class*='bg-white/10'],
+[data-theme='storm-front'] [class*='bg-white/15'] {
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 0;
+  box-shadow: none;
+  clip-path: none;
+}
+
+[data-theme='storm-front'] aside {
+  background-color: rgba(10, 12, 16, 0.65);
+  border-color: var(--sf-line);
+}
+
+[data-theme='storm-front'] [class*='uppercase'] {
+  color: var(--sf-yellow);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+[data-theme='storm-front'] h1,
+[data-theme='storm-front'] [class*='text-[6.5rem]'] {
+  font-family: 'Oswald', 'Barlow Condensed', sans-serif;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+[data-theme='storm-front'] [class*='text-[6.5rem]'] {
+  color: var(--sf-yellow);
+  text-shadow: 0 0 28px rgba(255, 214, 10, 0.35);
+}
+
+[data-theme='storm-front'] [class*='bg-white/90'] {
+  background-color: var(--sf-yellow);
+  color: #14181d;
+  font-weight: 700;
+}
+
+[data-theme='storm-front'] [class*='bg-white/90']:hover {
+  background-color: #ffe55c;
+}
+
+[data-theme='storm-front'] button:focus-visible,
+[data-theme='storm-front'] input:focus-visible {
+  --tw-ring-color: var(--sf-blue);
+}
+
+[data-theme='storm-front'] .leaflet-container {
+  background: #14181d;
+}
+
+[data-theme='storm-front'] .leaflet-tile-pane {
+  filter: invert(1) grayscale(0.8) brightness(0.75) contrast(1.1);
+}
+
+[data-theme='storm-front'] .map-pin--selected .map-pin__dot {
+  background: var(--sf-yellow);
+}
+
+[data-theme='storm-front'] .leaflet-tooltip.map-label {
+  background: #14181d;
+  border-color: var(--sf-blue);
+  border-radius: 0;
+}
+
+[data-theme='storm-front'] .map-label--selected {
+  border-color: var(--sf-yellow) !important;
+}
+
+[data-theme='storm-front'] ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 0;
+}
