@@ -4,7 +4,7 @@ Last updated: 2026-12-03 (all 18 themes built). Keep this short. Update it at th
 
 ## Where things are
 
-- Git branch: `fix/stale-weather`, based on `main` (`b2100d9`). The docs commit `e14edf8` is pushed to `origin`; the theme and weather work is committed locally in the commit after it and **not yet pushed**. Push before switching machines or tools.
+- Git branch: `main`, at `ec0391f` and pushed to `origin` (the fork). All work so far is committed and pushed; the working tree is clean. `fix/stale-weather` was merged (fast-forward) and deleted.
 
 ## Done
 
@@ -37,7 +37,7 @@ The same commit also holds changes the theme work did not make, which were alrea
 
 ## Next
 
-1. Push the commit to `origin`, then review the weather/API changes in it (they were not made in the theme work).
+1. Review the weather/API changes that were committed with the themes (`DELETE /api/locations/:id`, `weather_error` on create). They were not made in the theme work and have not been reviewed beyond a read-through and tests.
 2. Check the add-location form and fullscreen map in each theme.
 3. Add a unit test for `skyFor` in `adaptiveSky.ts`, and decide whether to build more theme ideas.
 4. Add ESLint/Prettier config and wire up the pre-commit hook, if wanted.
@@ -47,6 +47,7 @@ The same commit also holds changes the theme work did not make, which were alrea
 - 2026-12-03: fixed the stale-refresh banner being cleared by a later successful refresh (uncommitted).
 - 2026-12-03: added `AGENTS.md`, `docs/STATUS.md`, `docs/DECISIONS.md`.
 - 2026-12-03: pushed the docs commit to `origin/fix/stale-weather`; disabled the `upstream` push URL.
-- 2026-12-03: committed the theme work together with the earlier weather/map changes (one commit, not pushed).
+- 2026-12-03: committed the theme work together with the earlier weather/map changes (one commit, `d98aafa`).
+- 2026-12-03: merged `fix/stale-weather` into `main` (fast-forward), pushed `main` to `origin`, deleted the branch.
 - 2026-12-03: finished themes 14–18 (Newspaper Forecast, Cyberpunk Neon, Cockpit HUD, High Contrast, Adaptive Weather).
 - 2026-11/12: theme selector and the first 14 themes .
