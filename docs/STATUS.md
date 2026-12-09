@@ -4,7 +4,7 @@ Last updated: 2026-12-09. Keep this short. Update it at the end of each work ses
 
 ## Where things are
 
-- Git: `main` includes the 2026-12-09 all-theme check fixes and `THEMES.md` (`fix/theme-states` fast-forwarded into it at `e625470`, then this docs update), pushed to `origin`. The `fix/theme-states` branch still exists locally and on `origin`; delete it only when asked.
+- Git: `main` includes the 2026-12-09 all-theme check fixes and `THEMES.md` (`fix/theme-states` fast-forwarded into it at `e625470`, then this docs update), pushed to `origin`. The `fix/theme-states` branch has been deleted locally and on `origin`; `main` is the only branch.
 
 ## Done
 
@@ -43,7 +43,7 @@ The same commit also holds changes the theme work did not make, which were alrea
 
 ## Recent changes
 
-- 2026-12-09: merged `fix/theme-states` into `main` (fast-forward, no pull request) and pushed `main` to `origin`. `npm test` 26 passed and type check clean on `main` after the merge.
+- 2026-12-09: merged `fix/theme-states` into `main` (fast-forward, no pull request) and pushed `main` to `origin`. `npm test` 26 passed and type check clean on `main` after the merge. Deleted the `fix/theme-states` branch locally and on `origin`.
 - 2026-12-09: committed the all-theme check fixes as `ac036c3` on `fix/theme-states` and pushed the branch to `origin`.
 - 2026-12-09: checked the add-location form, error and empty states and the fullscreen map in all 19 themes. Fixed: unreadable error text and an invisible fullscreen close button in the 9 light themes, pink sea in Nordic Frost's map. Two component bugs that affected every theme, Apple included: the Latitude/Longitude inputs overflowed the form (`min-w-0` added in `AddLocationForm.tsx`), and the Theme selector (`z-[1000]`) covered the fullscreen map's close button (overlay raised from `z-50` to `z-[1100]` in `MapFullscreen.tsx`, so the selector is hidden while the map is fullscreen). `npm test` 26 passed, type check clean.
 - 2026-12-03: fixed the stale-refresh banner being cleared by a later successful refresh (`ec0391f`, committed).
