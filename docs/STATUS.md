@@ -4,7 +4,7 @@ Last updated: 2026-12-09. Keep this short. Update it at the end of each work ses
 
 ## Where things are
 
-- Git: `main` is at `3de3b01`, pushed to `origin`. The 2026-12-09 all-theme check fixes and `THEMES.md` are committed on branch `fix/theme-states` (not pushed, not merged).
+- Git: `main` is at `3de3b01`, pushed to `origin`. The 2026-12-09 all-theme check fixes and `THEMES.md` are committed on branch `fix/theme-states` (`ac036c3`), pushed to `origin/fix/theme-states`, not merged into `main` yet. No pull request opened.
 
 ## Done
 
@@ -37,13 +37,14 @@ The same commit also holds changes the theme work did not make, which were alrea
 
 ## Next
 
-1. Push `fix/theme-states` to `origin` and merge it into `main`.
+1. Merge `fix/theme-states` into `main` (directly, as with `fix/stale-weather`, or through a pull request).
 2. Review the weather/API changes that were committed with the themes (`DELETE /api/locations/:id`, `weather_error` on create). They were not made in the theme work and have not been reviewed beyond a read-through and tests.
 3. Add a unit test for `skyFor` in `adaptiveSky.ts`, and decide whether to build more theme ideas.
 4. Add ESLint/Prettier config and wire up the pre-commit hook, if wanted.
 
 ## Recent changes
 
+- 2026-12-09: committed the all-theme check fixes as `ac036c3` on `fix/theme-states` and pushed the branch to `origin`.
 - 2026-12-09: checked the add-location form, error and empty states and the fullscreen map in all 19 themes. Fixed: unreadable error text and an invisible fullscreen close button in the 9 light themes, pink sea in Nordic Frost's map. Two component bugs that affected every theme, Apple included: the Latitude/Longitude inputs overflowed the form (`min-w-0` added in `AddLocationForm.tsx`), and the Theme selector (`z-[1000]`) covered the fullscreen map's close button (overlay raised from `z-50` to `z-[1100]` in `MapFullscreen.tsx`, so the selector is hidden while the map is fullscreen). `npm test` 26 passed, type check clean.
 - 2026-12-03: fixed the stale-refresh banner being cleared by a later successful refresh (`ec0391f`, committed).
 - 2026-12-03: added `AGENTS.md`, `docs/STATUS.md`, `docs/DECISIONS.md`.
