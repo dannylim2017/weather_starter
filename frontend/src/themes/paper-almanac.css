@@ -130,3 +130,24 @@
 [data-theme='paper-almanac'] ::-webkit-scrollbar-thumb {
   background: rgba(58, 42, 26, 0.3);
 }
+
+/* Error messages (add-location form and the banner under the hero): the components use
+   red-100 text on a translucent red fill, which is meant for dark backgrounds. */
+[data-theme='paper-almanac'] [class*='bg-red-500/'] {
+  background-color: rgba(166, 58, 42, 0.08);
+  border-color: var(--pa-red);
+}
+[data-theme='paper-almanac'] [class*='text-red-100'],
+[data-theme='paper-almanac'] [class*='text-red-100']:hover {
+  color: var(--pa-red);
+}
+
+/* Fullscreen map close button: dark slate in the component, but this theme turns its
+   white icon into ink, so give it a light background. */
+[data-theme='paper-almanac'] [class*='bg-slate-800/'] {
+  background-color: var(--pa-paper);
+  border-color: var(--pa-line);
+}
+[data-theme='paper-almanac'] [class*='bg-slate-800/']:hover {
+  background-color: #fffaf0;
+}

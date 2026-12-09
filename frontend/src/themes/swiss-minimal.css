@@ -133,3 +133,26 @@
   background: rgba(17, 17, 17, 0.35);
   border-radius: 0;
 }
+
+/* Error messages (add-location form and the banner under the hero): the components use
+   red-100 text on a translucent red fill, which is meant for dark backgrounds. */
+[data-theme='swiss-minimal'] [class*='bg-red-500/'] {
+  background-color: #fff;
+  border-color: var(--sm-hair);
+  border-left: 4px solid var(--sm-red);
+  border-radius: 0;
+}
+[data-theme='swiss-minimal'] [class*='text-red-100'],
+[data-theme='swiss-minimal'] [class*='text-red-100']:hover {
+  color: var(--sm-ink);
+}
+
+/* Fullscreen map close button: dark slate in the component, but this theme turns its
+   white icon into ink, so give it a light background. */
+[data-theme='swiss-minimal'] [class*='bg-slate-800/'] {
+  background-color: #fff;
+  border-color: var(--sm-line);
+}
+[data-theme='swiss-minimal'] [class*='bg-slate-800/']:hover {
+  background-color: #f0f0ee;
+}

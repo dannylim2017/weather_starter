@@ -134,3 +134,24 @@
 [data-theme='solarized-warm'] ::-webkit-scrollbar-thumb {
   background: rgba(88, 110, 117, 0.3);
 }
+
+/* Error messages (add-location form and the banner under the hero): the components use
+   red-100 text on a translucent red fill, which is meant for dark backgrounds. */
+[data-theme='solarized-warm'] [class*='bg-red-500/'] {
+  background-color: rgba(220, 50, 47, 0.08);
+  border-color: rgba(220, 50, 47, 0.35);
+}
+[data-theme='solarized-warm'] [class*='text-red-100'],
+[data-theme='solarized-warm'] [class*='text-red-100']:hover {
+  color: #a8261f;
+}
+
+/* Fullscreen map close button: dark slate in the component, but this theme turns its
+   white icon into ink, so give it a light background. */
+[data-theme='solarized-warm'] [class*='bg-slate-800/'] {
+  background-color: var(--sw-card);
+  border-color: var(--sw-line);
+}
+[data-theme='solarized-warm'] [class*='bg-slate-800/']:hover {
+  background-color: #fdf6e3;
+}

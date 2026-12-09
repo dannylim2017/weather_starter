@@ -111,7 +111,7 @@
 }
 
 [data-theme='nordic-frost'] .leaflet-tile-pane {
-  filter: saturate(0.45) brightness(1.04) hue-rotate(160deg) sepia(0.12);
+  filter: saturate(0.45) brightness(1.04);
 }
 
 [data-theme='nordic-frost'] .leaflet-tooltip.map-label {
@@ -130,4 +130,25 @@
 
 [data-theme='nordic-frost'] ::-webkit-scrollbar-thumb {
   background: rgba(90, 125, 150, 0.35);
+}
+
+/* Error messages (add-location form and the banner under the hero): the components use
+   red-100 text on a translucent red fill, which is meant for dark backgrounds. */
+[data-theme='nordic-frost'] [class*='bg-red-500/'] {
+  background-color: #f7e6e6;
+  border-color: rgba(138, 47, 47, 0.3);
+}
+[data-theme='nordic-frost'] [class*='text-red-100'],
+[data-theme='nordic-frost'] [class*='text-red-100']:hover {
+  color: #8a2f2f;
+}
+
+/* Fullscreen map close button: dark slate in the component, but this theme turns its
+   white icon into ink, so give it a light background. */
+[data-theme='nordic-frost'] [class*='bg-slate-800/'] {
+  background-color: rgba(255, 255, 255, 0.92);
+  border-color: var(--nf-line);
+}
+[data-theme='nordic-frost'] [class*='bg-slate-800/']:hover {
+  background-color: #fff;
 }

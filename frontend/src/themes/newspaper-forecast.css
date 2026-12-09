@@ -144,3 +144,24 @@
   background: rgba(20, 20, 20, 0.35);
   border-radius: 0;
 }
+
+/* Error messages (add-location form and the banner under the hero): the components use
+   red-100 text on a translucent red fill, which is meant for dark backgrounds. */
+[data-theme='newspaper-forecast'] [class*='bg-red-500/'] {
+  background-color: rgba(179, 38, 30, 0.06);
+  border-color: var(--nf2-spot);
+}
+[data-theme='newspaper-forecast'] [class*='text-red-100'],
+[data-theme='newspaper-forecast'] [class*='text-red-100']:hover {
+  color: var(--nf2-spot);
+}
+
+/* Fullscreen map close button: dark slate in the component, but this theme turns its
+   white icon into ink, so give it a light background. */
+[data-theme='newspaper-forecast'] [class*='bg-slate-800/'] {
+  background-color: #fbf9f4;
+  border-color: var(--nf2-rule);
+}
+[data-theme='newspaper-forecast'] [class*='bg-slate-800/']:hover {
+  background-color: #fff;
+}

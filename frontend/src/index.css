@@ -175,6 +175,27 @@ input:focus-visible {
   background: rgba(15, 80, 140, 0.25);
 }
 
+/* Error messages (add-location form and the banner under the hero): the components use
+   red-100 text on a translucent red fill, which is meant for dark backgrounds. */
+[data-theme='clear-sky'] [class*='bg-red-500/'] {
+  background-color: #fdecea;
+  border-color: rgba(180, 35, 24, 0.3);
+}
+[data-theme='clear-sky'] [class*='text-red-100'],
+[data-theme='clear-sky'] [class*='text-red-100']:hover {
+  color: #b42318;
+}
+
+/* Fullscreen map close button: dark slate in the component, but this theme turns its
+   white icon into ink, so give it a light background. */
+[data-theme='clear-sky'] [class*='bg-slate-800/'] {
+  background-color: rgba(255, 255, 255, 0.92);
+  border-color: var(--cs-line);
+}
+[data-theme='clear-sky'] [class*='bg-slate-800/']:hover {
+  background-color: #fff;
+}
+
 /* ------------------------------------------------------------------ */
 /* Theme: Midnight Observatory — deep navy night sky, star-white text,  */
 /* cyan accents, translucent dark panels with thin borders              */

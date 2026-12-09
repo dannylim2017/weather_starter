@@ -32,7 +32,8 @@ export function MapFullscreen({ onClose }: MapFullscreenProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Map of saved locations"
-      className="fixed inset-0 z-50 bg-slate-900"
+      // Above the fixed Theme selector (z-[1000]), which would otherwise cover the close button.
+      className="fixed inset-0 z-[1100] bg-slate-900"
     >
       <MapView interactive />
       <button

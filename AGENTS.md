@@ -40,7 +40,7 @@ A theme is a `data-theme` value on `<html>`, set by `useTheme()` in `frontend/sr
 
 Themes do **not** change components. Each `themes/<id>.css` restyles the existing Tailwind classes with attribute selectors such as `[data-theme='x'] [class*='bg-white/[']` and `[class*='text-white']`. So:
 
-- Renaming or changing the `text-white*`, `bg-white/*`, `border-white/*`, `bg-black/*` or `uppercase` classes in a component can silently break every theme. Check all themes after such a change.
+- Renaming or changing the `text-white*`, `bg-white/*`, `border-white/*`, `bg-black/*` or `uppercase` classes in a component can silently break every theme. Check all themes after such a change. The light themes also restyle the error classes (`bg-red-500/*`, `text-red-100*`) and the fullscreen map close button (`bg-slate-800/*`).
 - To add a theme: create `frontend/src/themes/<id>.css` (scope everything under `[data-theme='<id>']`), import it in `main.tsx`, add `{ id, label }` to `THEMES` in `theme.ts`, and add any new fonts to the Google Fonts link in `frontend/index.html`.
 - The page background is the `--app-background` CSS variable; the map tile colours are changed with a CSS `filter` on `.leaflet-tile-pane`.
 

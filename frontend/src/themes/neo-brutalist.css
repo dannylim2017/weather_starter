@@ -128,3 +128,25 @@
   background: var(--nb-ink);
   border-radius: 0;
 }
+
+/* Error messages (add-location form and the banner under the hero): the components use
+   red-100 text on a translucent red fill, which is meant for dark backgrounds. */
+[data-theme='neo-brutalist'] [class*='bg-red-500/'] {
+  background-color: #ffd6e8;
+  border-color: var(--nb-ink);
+  border-width: 2px;
+}
+[data-theme='neo-brutalist'] [class*='text-red-100'],
+[data-theme='neo-brutalist'] [class*='text-red-100']:hover {
+  color: var(--nb-ink);
+}
+
+/* Fullscreen map close button: dark slate in the component, but this theme turns its
+   white icon into ink, so give it a light background. */
+[data-theme='neo-brutalist'] [class*='bg-slate-800/'] {
+  background-color: var(--nb-yellow);
+  border-color: var(--nb-ink);
+}
+[data-theme='neo-brutalist'] [class*='bg-slate-800/']:hover {
+  background-color: #ffe27a;
+}

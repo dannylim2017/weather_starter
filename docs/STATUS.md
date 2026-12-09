@@ -1,10 +1,10 @@
 # Status
 
-Last updated: 2026-12-03. Keep this short. Update it at the end of each work session.
+Last updated: 2026-12-09. Keep this short. Update it at the end of each work session.
 
 ## Where things are
 
-- Git branch: `main`, pushed to `origin` (the fork) and confirmed against GitHub. All implementation work, including the stale-refresh banner fix (`ec0391f`), is committed. `fix/stale-weather` was merged (fast-forward) and deleted.
+- Git: `main` is at `3de3b01`, pushed to `origin`. The 2026-12-09 all-theme check fixes and `THEMES.md` are committed on branch `fix/theme-states` (not pushed, not merged).
 
 ## Done
 
@@ -21,7 +21,7 @@ Nothing left from the original 18-idea list. Add new ideas here.
 
 ## Known gaps / unverified
 
-- Each theme was only checked visually at the top of the page (and a few at the tiles/map). **Not checked in any non-Apple theme:** the add-location form, the fullscreen map, error and empty states.
+- 2026-12-09: every theme was checked at 1280×800 for the add-location form and its error, the hero error banner, "No matches", the empty state and the fullscreen map. The findings and fixes are in `THEMES.md` (Testing status). Still not checked in non-Apple themes: the "Loading locations…" state, the "Location added, but weather could not load" message (same banner styling), narrow widths, and hover/focus states.
 - Narrow window: the "33°" in the 4-day forecast looked clipped in the preview at a small width; not investigated (may affect all themes).
 - In Retro Terminal and Paper Almanac the Theme selector can overlap the "Home" label on the hero at narrow widths.
 - Themes rely on attribute selectors over Tailwind class names (see `docs/DECISIONS.md`), so they are fragile to component class changes.
@@ -37,13 +37,14 @@ The same commit also holds changes the theme work did not make, which were alrea
 
 ## Next
 
-1. Review the weather/API changes that were committed with the themes (`DELETE /api/locations/:id`, `weather_error` on create). They were not made in the theme work and have not been reviewed beyond a read-through and tests.
-2. Check the add-location form and fullscreen map in each theme.
+1. Push `fix/theme-states` to `origin` and merge it into `main`.
+2. Review the weather/API changes that were committed with the themes (`DELETE /api/locations/:id`, `weather_error` on create). They were not made in the theme work and have not been reviewed beyond a read-through and tests.
 3. Add a unit test for `skyFor` in `adaptiveSky.ts`, and decide whether to build more theme ideas.
 4. Add ESLint/Prettier config and wire up the pre-commit hook, if wanted.
 
 ## Recent changes
 
+- 2026-12-09: checked the add-location form, error and empty states and the fullscreen map in all 19 themes. Fixed: unreadable error text and an invisible fullscreen close button in the 9 light themes, pink sea in Nordic Frost's map. Two component bugs that affected every theme, Apple included: the Latitude/Longitude inputs overflowed the form (`min-w-0` added in `AddLocationForm.tsx`), and the Theme selector (`z-[1000]`) covered the fullscreen map's close button (overlay raised from `z-50` to `z-[1100]` in `MapFullscreen.tsx`, so the selector is hidden while the map is fullscreen). `npm test` 26 passed, type check clean.
 - 2026-12-03: fixed the stale-refresh banner being cleared by a later successful refresh (`ec0391f`, committed).
 - 2026-12-03: added `AGENTS.md`, `docs/STATUS.md`, `docs/DECISIONS.md`.
 - 2026-12-03: pushed the docs commit to `origin/fix/stale-weather`; disabled the `upstream` push URL.
