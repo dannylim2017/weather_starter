@@ -4,7 +4,7 @@ Last updated: 2026-12-11. Keep this short. Update it at the end of each work ses
 
 ## Where things are
 
-- Git: `main` includes the 2026-12-09 all-theme check fixes and `THEMES.md` (`fix/theme-states` fast-forwarded into it at `e625470`, then this docs update), pushed to `origin`. The `fix/theme-states` branch has been deleted locally and on `origin`. 2026-12-11: pull requests #1 (`fix/uv-rate-limit`) and #2 (`fix/theme-select-options`) are both merged into `main` on GitHub. Their branches still exist locally and on `origin` (merged, safe to delete; ask first). `fix/theme-select-options` is checked out in the worktree `.claude/worktrees/fix-theme-select`.
+- Git: `main` includes the 2026-12-09 all-theme check fixes and `THEMES.md` (`fix/theme-states` fast-forwarded into it at `e625470`, then this docs update), pushed to `origin`. The `fix/theme-states` branch has been deleted locally and on `origin`. 2026-12-11: pull requests #1 (`fix/uv-rate-limit`) and #2 (`fix/theme-select-options`) are both merged into `main` on GitHub. Both branches and the `.claude/worktrees/fix-theme-select` worktree were then deleted (locally and on `origin`), so `main` is the only branch on `origin`. Locally there is also `claude/objective-stonebraker-c30c81`, the worktree branch of another session (caching island-wide weather sources), not merged.
 
 ## Done
 
