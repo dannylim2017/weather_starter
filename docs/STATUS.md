@@ -4,7 +4,7 @@ Last updated: 2026-12-11. Keep this short. Update it at the end of each work ses
 
 ## Where things are
 
-- Git: `main` includes the 2026-12-09 all-theme check fixes and `THEMES.md` (`fix/theme-states` fast-forwarded into it at `e625470`, then this docs update), pushed to `origin`. The `fix/theme-states` branch has been deleted locally and on `origin`. Open branches: `fix/uv-rate-limit` (pull request #1, backend) and `fix/theme-select-options` (Theme dropdown list fix, 2026-12-11, local only, not pushed).
+- Git: `main` includes the 2026-12-09 all-theme check fixes and `THEMES.md` (`fix/theme-states` fast-forwarded into it at `e625470`, then this docs update), pushed to `origin`. The `fix/theme-states` branch has been deleted locally and on `origin`. Open branches: `fix/uv-rate-limit` (pull request #1, backend) and `fix/theme-select-options` (Theme dropdown list fix, 2026-12-11, pushed, pull request #2).
 
 ## Done
 
@@ -46,7 +46,7 @@ The same commit also holds changes the theme work did not make, which were alrea
 
 ## Recent changes
 
-- 2026-12-11: fixed the open Theme dropdown list being unreadable in the 10 dark themes, Apple included (reported in Storm Front): `ThemeSelector.tsx` forced every `<option>` to dark text (`[&>option]:text-slate-900`) with no background, and the browser draws the native list on a dark canvas when `color-scheme` is dark. Removed that class; `index.css` now gives `option` the system colours `Canvas`/`CanvasText`, which follow each theme's `color-scheme`. Checked in the browser in all 19 themes: computed option colours are white on #121212 in dark themes and black on white in light themes (contrast 18.7 and 21); the list itself was checked visually as an in-page listbox in Storm Front, Paper Almanac and Apple (the OS popup does not show in screenshots). `npm test` 26 passed, type check clean. Committed on branch `fix/theme-select-options` (from `main`), not pushed.
+- 2026-12-11: fixed the open Theme dropdown list being unreadable in the 10 dark themes, Apple included (reported in Storm Front): `ThemeSelector.tsx` forced every `<option>` to dark text (`[&>option]:text-slate-900`) with no background, and the browser draws the native list on a dark canvas when `color-scheme` is dark. Removed that class; `index.css` now gives `option` the system colours `Canvas`/`CanvasText`, which follow each theme's `color-scheme`. Checked in the browser in all 19 themes: computed option colours are white on #121212 in dark themes and black on white in light themes (contrast 18.7 and 21); the list itself was checked visually as an in-page listbox in Storm Front, Paper Almanac and Apple (the OS popup does not show in screenshots). `npm test` 26 passed, type check clean. Committed on branch `fix/theme-select-options` (from `main`) and pushed to `origin`. Pull request: dannylim2017/weather_starter#2 into `main`.
 - 2026-12-11: added the `sqlite` MCP server in `.mcp.json` (see Done). `claude mcp get sqlite` reports Connected. Committed on `main` as `42f0ff5` (with a one-line comment added to `frontend/src/api.ts`) and pushed to `origin`.
 
 - 2026-12-09: merged `fix/theme-states` into `main` (fast-forward, no pull request) and pushed `main` to `origin`. `npm test` 26 passed and type check clean on `main` after the merge. Deleted the `fix/theme-states` branch locally and on `origin`.
