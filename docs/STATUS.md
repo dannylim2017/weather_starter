@@ -46,7 +46,7 @@ The same commit also holds changes the theme work did not make, which were alrea
 
 ## Recent changes
 
-- 2026-12-11: added the `sqlite` MCP server in `.mcp.json` (see Done). `claude mcp get sqlite` reports Connected. Committed on `main` (with a one-line comment added to `frontend/src/api.ts`); not pushed.
+- 2026-12-11: added the `sqlite` MCP server in `.mcp.json` (see Done). `claude mcp get sqlite` reports Connected. Committed on `main` as `42f0ff5` (with a one-line comment added to `frontend/src/api.ts`) and pushed to `origin`.
 
 - 2026-12-09: merged `fix/theme-states` into `main` (fast-forward, no pull request) and pushed `main` to `origin`. `npm test` 26 passed and type check clean on `main` after the merge. Deleted the `fix/theme-states` branch locally and on `origin`.
 - 2026-12-09: committed the all-theme check fixes as `ac036c3` on `fix/theme-states` and pushed the branch to `origin`.
