@@ -2,6 +2,8 @@ import type { CreateLocationPayload, Location } from './types';
 
 const API_BASE = '/api';
 
+// Hidden Code: Fox
+
 interface LocationsResponse {
   locations: Location[];
 }

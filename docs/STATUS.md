@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-09. Keep this short. Update it at the end of each work session.
+Last updated: 2026-12-11. Keep this short. Update it at the end of each work session.
 
 ## Where things are
 
@@ -14,6 +14,9 @@ Last updated: 2026-12-09. Keep this short. Update it at the end of each work ses
   - Files: `frontend/src/theme.ts`, `components/ThemeSelector.tsx`, `themes/*.css` (one per theme except apple/clear-sky/midnight-observatory), `main.tsx` imports, extra fonts in `frontend/index.html`.
   - Apple, Clear Sky and Midnight Observatory CSS lives at the bottom of `frontend/src/index.css`; the rest are in `themes/`.
 - Existing data, map, add-location flow, refresh behaviour and backend API were left unchanged by the theme work.
+- **SQLite MCP server** (dev tooling, not part of the app): `.mcp.json` registers `sqlite` = `uvx --with "mcp<2" mcp-server-sqlite --db-path backend/weather.db`. Needs `uv`. Tools: `read_query`, `write_query`, `create_table`, `list_tables`, `describe_table`, `append_insight`; it can change the db (`npm run reset` recovers). Each person approves it once (stored in `.claude/settings.local.json`).
+  - Why not `npx mcp-sqlite`: its `sqlite3` native addon fails to install on Windows without the VS C++ build tools.
+  - Why `--with "mcp<2"`: `mcp-server-sqlite` is the archived reference server and leaves `mcp` unpinned; with `mcp` 2.x it crashes on start (`'Server' object has no attribute 'list_resources'`).
 
 ## Not themed yet
 
@@ -42,6 +45,8 @@ The same commit also holds changes the theme work did not make, which were alrea
 3. Add ESLint/Prettier config and wire up the pre-commit hook, if wanted.
 
 ## Recent changes
+
+- 2026-12-11: added the `sqlite` MCP server in `.mcp.json` (see Done). `claude mcp get sqlite` reports Connected. Committed on `main` (with a one-line comment added to `frontend/src/api.ts`); not pushed.
 
 - 2026-12-09: merged `fix/theme-states` into `main` (fast-forward, no pull request) and pushed `main` to `origin`. `npm test` 26 passed and type check clean on `main` after the merge. Deleted the `fix/theme-states` branch locally and on `origin`.
 - 2026-12-09: committed the all-theme check fixes as `ac036c3` on `fix/theme-states` and pushed the branch to `origin`.
