@@ -51,6 +51,7 @@ These are the decisions and trade-offs worked out while building the themes.
   - A rule for `bg-black/*` (meant for the small delete button) also matched the sidebar and turned it pink in Neo-Brutalist. Such rules are now written as `:not(aside)[class*='bg-black/']`, and sidebar rules as `aside[class]`.
   - The selected sidebar card uses `bg-white/20`, which needs its own rule, or it falls back to grey.
   - A 0.6s colour transition can make a computed-colour check look wrong; wait for it to finish.
+  - The Theme dropdown's open list is drawn by the browser from the `<option>` colours and the `color-scheme`. `index.css` gives `option` `Canvas`/`CanvasText`, so a theme only needs the right `color-scheme`; don't give options a fixed text colour.
 - **Contrast.** Light themes remap the white text classes to dark ink. Dark themes keep light text and soften the dimmer text classes.
 - **Map.** Tiles are recoloured with a CSS filter: dark themes invert them, warm themes add sepia, minimal themes use greyscale. Selected pins and map labels take the theme's accent colour. A large `hue-rotate` on un-inverted tiles turns the sea pink, so check the water after changing a filter.
 - **Classes outside the white/black set.** Light themes must also restyle the red error classes (`bg-red-500/*`, `text-red-100*`) and the fullscreen close button (`bg-slate-800/*`), or their remapped ink text ends up on a dark or red-tinted fill.

@@ -29,6 +29,15 @@ input {
   @apply transition;
 }
 
+/* The open list of a native <select> is drawn by the browser/OS from the
+   option's colours and the select's color-scheme. Use the system colours so
+   every theme gets a readable list: light text on a dark list in dark
+   themes, dark text on a light list in light themes. */
+option {
+  background-color: Canvas;
+  color: CanvasText;
+}
+
 button:focus-visible,
 input:focus-visible {
   @apply outline-none ring-2 ring-white/40 ring-offset-0;

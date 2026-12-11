@@ -10,7 +10,7 @@ export function ThemeSelector() {
       <select
         value={theme}
         onChange={(e) => setTheme(e.target.value as ThemeId)}
-        className="cursor-pointer bg-transparent text-white focus:outline-none [&>option]:text-slate-900"
+        className="cursor-pointer bg-transparent text-white focus:outline-none"
         aria-label="Theme"
       >
         {THEMES.map((t) => (
