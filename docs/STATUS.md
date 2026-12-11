@@ -18,6 +18,11 @@ Last updated: 2026-12-11. Keep this short. Update it at the end of each work ses
   - Why not `npx mcp-sqlite`: its `sqlite3` native addon fails to install on Windows without the VS C++ build tools.
   - Why `--with "mcp<2"`: `mcp-server-sqlite` is the archived reference server and leaves `mcp` unpinned; with `mcp` 2.x it crashes on start (`'Server' object has no attribute 'list_resources'`).
 
+- **`sg-weather-api` Claude skill** (dev tooling, not part of the app): `.claude/skills/sg-weather-api/` with `SKILL.md` (hosts, v1/v2 differences, rate limits, how `weather.ts` matches stations/areas/regions, gotchas, how to add a source), `references/endpoints.md` (response shapes from live calls on 2026-12-11, including unused `four-day-outlook`, lightning and WBGT) and `scripts/probe.mjs` (prints an endpoint's response shape, one request at a time). **Not tracked by git:** `.gitignore` ignores all of `.claude/`.
+  - Found while writing it: the README lists the 24-hour forecast as v1 `/v1/environment/24-hour-weather-forecast`, but `weather.ts` uses v2 `twenty-four-hr-forecast`. Lightning and WBGT are at `/v2/real-time/api/weather?api=lightning|wbgt`, not their own routes.
+- **`chrome-devtools` Claude skill** (dev tooling): `.claude/skills/chrome-devtools/SKILL.md`, calls the Chrome DevTools MCP server through MCPorter (`mcporter call chrome-devtools.<tool>`). The server is registered in `config/mcporter.json` (untracked, not gitignored). Checked on 2026-12-11 with MCPorter 0.18.0 and `chrome-devtools-mcp@latest`: navigate, snapshot, screenshot, network requests, console, new/close page and Lighthouse all work.
+  - Differs from the course text on purpose: the current server needs `pageId` on every tool except `list_pages`/`new_page`, and only writes files inside the OS temp folder (a relative `filePath:"dashboard.png"` is refused). `allowed-tools` uses Claude Code's names, `Bash(mcporter:*), PowerShell(mcporter:*)`, not `shell`.
+
 ## Not themed yet
 
 Nothing left from the original 18-idea list. Add new ideas here.
@@ -32,7 +37,7 @@ Nothing left from the original 18-idea list. Add new ideas here.
 - Adaptive Weather: the day-fair, rain, storm and night skies were checked by forcing `data-sky` by hand, because live data only gave day-cloud while testing. The condition-to-sky mapping (`skyFor`) has no unit test yet.
 - High Contrast: checked at 1280px wide; it looks cramped in a ~535px pane (large type). Not audited with a contrast checker or a screen reader, so the WCAG AAA claim is unverified.
 - Google Fonts: all theme fonts load up front (about 20 families). Could load per theme.
-- No ESLint/Prettier config or scripts, empty Husky pre-commit hook. `npm test`: 26 passed, and `npx tsc --noEmit -p frontend` is clean (2026-12-03). The theme work itself has no automated tests. Sandboxed agents may see 4 API tests fail with `connect EACCES 127.0.0.1`; that is a sandbox limit on localhost connections, not a bug. Report it as "could not run in this sandbox".
+- No ESLint/Prettier config or scripts, empty Husky pre-commit hook. `npm test`: 26 passed, and `npx tsc --noEmit -p frontend` is clean (2026-12-03). The theme work itself has no automated tests. 2026-12-11, after the rate-limit retry change: `npm test` 29 passed, type check clean. Sandboxed agents may see 4 API tests fail with `connect EACCES 127.0.0.1`; that is a sandbox limit on localhost connections, not a bug. Report it as "could not run in this sandbox".
 
 ## Weather and map work committed together with the themes
 
@@ -46,6 +51,10 @@ The same commit also holds changes the theme work did not make, which were alrea
 
 ## Recent changes
 
+- 2026-12-11: used the `chrome-devtools` skill on the running app: page, `/api/locations` calls and auto-refresh all fine; console shows only a `/favicon.ico` 404, an outdated React Grab warning and "form field should have an id or name" (2 fields). One refresh returned `uv_index: null` while the UV endpoint was up; the next refresh filled it (5), so it looked like a one-off source failure. Adding Changi (1.3644, 103.9915, location id 7) through the form with the skill also came back with `uv_index: null`, so UV has been empty on 2 of 3 refreshes today: probably not a one-off. **Cause found (2026-12-11):** data.gov.sg allows 6 v2 calls per 10 s without an API key, and one refresh makes 10. Replaying a refresh's calls: the first 6 succeed, UV (7th) gets HTTP 429 on all 4 tries because `fetchJson()`'s retries only span 6 s (1+2+3), then PM2.5 needed its 4th try. So UV, and sometimes PSI/PM2.5/24-hour, can come back `null` on any refresh. **Fixed (user approved):** `fetchJson()` now waits 10.5 s on a 429 and retries up to 3 attempts (see `docs/DECISIONS.md` #10), with 3 new tests in `weather.test.ts`. Checked live: both locations refreshed with UV 5, PSI and PM2.5 filled; the UI shows UV 5 "Moderate". A refresh now takes ~11 s (two back to back: 11 s and 22 s). Committed on branch `fix/uv-rate-limit` (not pushed, not merged into `main`).
+  - Starting `npm run dev` from the Claude desktop app's preview launcher (`.claude/launch.json` "dev") hung twice: Portless proxied to the port but `server.ts` never called `listen` and printed nothing. The same command in a normal terminal was up in a few seconds. Not investigated further; run the dev server from a terminal.
+- 2026-12-11: added the `chrome-devtools` project skill (see Done). Not committed; `.claude/` is gitignored.
+- 2026-12-11: added the `sg-weather-api` project skill under `.claude/skills/` (see Done). Not committed; `.claude/` is gitignored.
 - 2026-12-11: added the `sqlite` MCP server in `.mcp.json` (see Done). `claude mcp get sqlite` reports Connected. Committed on `main` as `42f0ff5` (with a one-line comment added to `frontend/src/api.ts`) and pushed to `origin`.
 
 - 2026-12-09: merged `fix/theme-states` into `main` (fast-forward, no pull request) and pushed `main` to `origin`. `npm test` 26 passed and type check clean on `main` after the merge. Deleted the `fix/theme-states` branch locally and on `origin`.
