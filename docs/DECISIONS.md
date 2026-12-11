@@ -53,3 +53,9 @@ One short entry per non-obvious choice: what, why, and what it costs. Newest at 
 - **Decision:** unlike the decorative themes it enlarges text and sets `min-height: 44px` on buttons and inputs, in addition to colours.
 - **Why:** its purpose is accessibility, which is about size and focus as much as colour.
 - **Cost:** it changes layout, not just paint, so it is the theme most likely to look cramped on a narrow screen. It has not been audited with a contrast checker.
+
+## 10. A rate-limited data.gov.sg call waits out the 10-second window
+
+- **Decision:** on HTTP 429, `fetchJson()` in `backend/src/weather.ts` waits 10.5 s and retries, up to 3 attempts in all. It used to wait 1 s, 2 s, 3 s over 4 attempts. The wait is the `rateLimitWaitMs` client option, so tests can set it to 0.
+- **Why:** without an API key the v2 real-time API allows 6 calls per 10-second window and a refresh makes 10. The old waits added up to 6 s, so the 7th call (UV) could fail every retry and come back `null` ("Unavailable"). Asked for and approved by the user on 2026-12-11.
+- **Cost:** a refresh now takes about 11 s instead of 1–7 s, and back-to-back refreshes longer (two in a row took 11 s and 22 s), because 10 calls need two windows. Setting `WEATHER_API_KEY` raises the limit (12 per 10 s with a Dev key) and makes refreshes faster again. Caching the island-wide sources (UV, 24-hour, 4-day, PSI/PM2.5) across locations would cut the calls further; not done.

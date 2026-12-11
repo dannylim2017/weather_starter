@@ -177,6 +177,7 @@ export class SingaporeWeatherClient {
       apiKey?: string;
       timeoutMs?: number;
       userAgent?: string;
+      rateLimitWaitMs?: number;
     } = {},
   ) {}
 
@@ -430,14 +431,19 @@ export class SingaporeWeatherClient {
   }
 
   private async fetchJson<T>(url: string): Promise<T> {
-    const maxAttempts = 4;
+    // Without an API key data.gov.sg allows 6 v2 calls per 10-second window, and one refresh
+    // makes 10, so the later calls get HTTP 429 ("try again in 10 seconds"). Shorter waits
+    // (the old 1 s/2 s/3 s) could all land inside the same window and leave fields empty, so
+    // wait slightly longer than the window before each retry.
+    const maxAttempts = 3;
+    const waitMs = this.options.rateLimitWaitMs ?? 10_500;
     for (let attempt = 1; ; attempt++) {
       try {
         return await this.fetchJsonOnce<T>(url);
       } catch (error) {
         const rateLimited = error instanceof WeatherProviderError && error.message.includes('429');
         if (!rateLimited || attempt >= maxAttempts) throw error;
-        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
       }
     }
   }

@@ -259,3 +259,63 @@ describe('SingaporeWeatherClient forecasts (24-hour + 4-day)', () => {
     );
   });
 });
+
+describe('SingaporeWeatherClient rate limits (HTTP 429)', () => {
+  const uv = {
+    code: 0,
+    data: {
+      records: [
+        {
+          updatedTimestamp: '2026-12-11T15:11:44+08:00',
+          index: [{ hour: '2026-12-11T15:00:00+08:00', value: 5 }],
+        },
+      ],
+    },
+  };
+  const rateLimited = () =>
+    new Response(
+      JSON.stringify({ code: 24, name: 'TOO_MANY_REQUESTS', data: null, errorMsg: 'Rate limit exceeded.' }),
+      { status: 429 },
+    );
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('waits out the 10-second window before retrying, then succeeds', async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(rateLimited())
+      .mockResolvedValueOnce(new Response(JSON.stringify(uv), { status: 200 }));
+
+    const result = new SingaporeWeatherClient().fetchUvIndex();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(fetchMock).toHaveBeenCalledTimes(1); // still inside the window: no retry yet
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await expect(result).resolves.toMatchObject({ value: 5 });
+  });
+
+  it('gives up after three attempts and reports the rate limit', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => rateLimited());
+
+    await expect(
+      new SingaporeWeatherClient({ rateLimitWaitMs: 0 }).fetchUvIndex(),
+    ).rejects.toThrow('Weather provider rate limit reached (HTTP 429)');
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('does not retry other HTTP errors', async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async () => new Response('{}', { status: 500 }));
+
+    await expect(
+      new SingaporeWeatherClient({ rateLimitWaitMs: 0 }).fetchUvIndex(),
+    ).rejects.toThrow('Weather provider returned HTTP 500');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
