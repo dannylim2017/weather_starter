@@ -134,25 +134,35 @@ weather-starter/
 
 ## External API Reference
 
-All endpoints are on `https://api-open.data.gov.sg`. No API key is required for basic usage, but you may hit rate limits during heavy development.
+The app calls these endpoints on every refresh, in this order, one at a time (`backend/src/weather.ts`). The v2 endpoints are on `https://api-open.data.gov.sg`; the 4-day forecast is still the v1 endpoint on `https://api.data.gov.sg`.
 
-| Endpoint                                       | Docs                                                                                        | Notes                                                                                         |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `GET /v2/real-time/api/two-hr-forecast`        | [2-hour Forecast](https://data.gov.sg/datasets/d_3f9e064e25005b0e42969944ccaf2e7a/view)     | Used by this app. Response includes `area_metadata` and area forecasts.                       |
-| `GET /v2/real-time/api/air-temperature`        | [Realtime Weather Readings](https://data.gov.sg/collections/realtime-weather-readings/view) | Temperature in Celsius from weather stations.                                                 |
-| `GET /v2/real-time/api/relative-humidity`      | [Realtime Weather Readings](https://data.gov.sg/collections/realtime-weather-readings/view) | Humidity percentage from weather stations.                                                    |
-| `GET /v2/real-time/api/rainfall`               | [Realtime Weather Readings](https://data.gov.sg/collections/realtime-weather-readings/view) | Rainfall in mm from weather stations.                                                         |
-| `GET /v2/real-time/api/wind-speed`             | [Realtime Weather Readings](https://data.gov.sg/collections/realtime-weather-readings/view) | Wind speed in knots from weather stations.                                                    |
-| `GET /v2/real-time/api/wind-direction`         | [Realtime Weather Readings](https://data.gov.sg/collections/realtime-weather-readings/view) | Wind direction in degrees from weather stations.                                              |
-| `GET /v1/environment/24-hour-weather-forecast` | [Weather Forecast](https://data.gov.sg/collections/weather-forecast/view)                   | 24-hour forecast broken into time periods. Different response shape from the 2-hour endpoint. |
-| `GET /v1/environment/4-day-weather-forecast`   | [Weather Forecast](https://data.gov.sg/collections/weather-forecast/view)                   | 4-day outlook with temperature ranges and forecast text.                                      |
+| Endpoint                                       | Docs                                                                                        | Notes                                                                                                                                  |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /v2/real-time/api/two-hr-forecast`        | [2-hour Forecast](https://data.gov.sg/datasets/d_3f9e064e25005b0e42969944ccaf2e7a/view)     | Condition text for the nearest of ~47 named areas (`area_metadata` + area forecasts).                                                  |
+| `GET /v2/real-time/api/air-temperature`        | [Realtime Weather Readings](https://data.gov.sg/collections/realtime-weather-readings/view) | Temperature in Celsius from the nearest weather station.                                                                               |
+| `GET /v2/real-time/api/relative-humidity`      | [Realtime Weather Readings](https://data.gov.sg/collections/realtime-weather-readings/view) | Humidity percentage from the nearest weather station.                                                                                  |
+| `GET /v2/real-time/api/rainfall`               | [Realtime Weather Readings](https://data.gov.sg/collections/realtime-weather-readings/view) | Rainfall in mm over the last 5 minutes, from the nearest of ~90 rain gauges.                                                           |
+| `GET /v2/real-time/api/wind-speed`             | [Realtime Weather Readings](https://data.gov.sg/collections/realtime-weather-readings/view) | Wind speed in knots from the nearest weather station.                                                                                  |
+| `GET /v2/real-time/api/wind-direction`         | [Realtime Weather Readings](https://data.gov.sg/collections/realtime-weather-readings/view) | Wind direction in degrees from the nearest weather station.                                                                            |
+| `GET /v2/real-time/api/uv`                     | [Real-time APIs](https://guide.data.gov.sg/developer-guide/real-time-apis)                  | Island-wide UV index, hourly, newest first.                                                                                            |
+| `GET /v2/real-time/api/psi`                    | [Real-time APIs](https://guide.data.gov.sg/developer-guide/real-time-apis)                  | 24-hour PSI for 5 regions (north, south, east, west, central); the app uses the nearest region.                                        |
+| `GET /v2/real-time/api/pm25`                   | [Real-time APIs](https://guide.data.gov.sg/developer-guide/real-time-apis)                  | 1-hour PM2.5 for the same 5 regions.                                                                                                   |
+| `GET /v2/real-time/api/twenty-four-hr-forecast` | [Weather Forecast](https://data.gov.sg/collections/weather-forecast/view)                   | 24-hour forecast: high/low temperature and three time periods by region. (The older v1 `/v1/environment/24-hour-weather-forecast` still answers, with a different shape.) |
+| `GET /v1/environment/4-day-weather-forecast`   | [Weather Forecast](https://data.gov.sg/collections/weather-forecast/view)                   | 4-day outlook with temperature ranges and forecast text. On `https://api.data.gov.sg`. A v2 equivalent exists at `/v2/real-time/api/four-day-outlook`. |
 
-Optional API key:
+Not used yet: lightning and heat stress (WBGT). They are served through one generic route, `GET /v2/real-time/api/weather?api=lightning` and `?api=wbgt`; `/v2/real-time/api/lightning` on its own returns "Route not found".
+
+### Rate limits and the optional API key
+
+No API key is required, but without one the v2 API allows only **6 calls per 10 seconds** ([rate limits](https://guide.data.gov.sg/developer-guide/api-overview/api-rate-limits)), and one refresh makes 10. When data.gov.sg answers HTTP 429, the app waits just over 10 seconds and retries, so a refresh takes about 11 seconds without a key (longer when several locations refresh in a row). A Dev API key raises the limit to 12 calls per 10 seconds.
+
+To use a key, copy `.env.example` to `.env` and set it there (the backend loads `.env` on start; `.env` is gitignored):
 
 ```bash
-export WEATHER_API_KEY=your_api_key_here
-npm run dev
+WEATHER_API_KEY=your_api_key_here
 ```
+
+The key is sent as the `x-api-key` header.
 
 ## Feature Tasks
 
