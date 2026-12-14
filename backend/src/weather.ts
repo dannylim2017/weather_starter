@@ -170,6 +170,14 @@ export interface WeatherSnapshot {
   daily_forecast: DailyForecast[];
 }
 
+/** The saved forecast fields a refresh can fall back to (nullable, as stored in the database). */
+export interface SavedForecast {
+  condition: string | null;
+  observed_at: string | null;
+  area: string | null;
+  valid_period_text: string | null;
+}
+
 export class SingaporeWeatherClient {
   constructor(
     private readonly options: {
@@ -181,7 +189,15 @@ export class SingaporeWeatherClient {
     } = {}
   ) {}
 
-  async getCurrentWeather(latitude: number, longitude: number): Promise<WeatherSnapshot> {
+  /**
+   * `previous` is the location's saved weather. If the 2-hour forecast call fails, its area,
+   * condition, valid period and observed time are kept instead of being wiped to 'Unavailable'.
+   */
+  async getCurrentWeather(
+    latitude: number,
+    longitude: number,
+    previous?: SavedForecast | null
+  ): Promise<WeatherSnapshot> {
     // Sequential on purpose: data.gov.sg rate-limits bursts of parallel requests (HTTP 429)
     // when no API key is configured, which would leave most fields empty.
     const settle = async <T>(task: () => Promise<T>): Promise<PromiseSettledResult<T>> =>
@@ -229,12 +245,22 @@ export class SingaporeWeatherClient {
     }
 
     let snapshot = this.emptyForecastSnapshot();
+    let forecastLoaded = false;
     if (forecast.status === 'fulfilled') {
       try {
         snapshot = this.snapshotFromPayload(forecast.value, latitude, longitude);
+        forecastLoaded = true;
       } catch {
         // keep the empty snapshot; other sources may still fill in values
       }
+    }
+    // A failed forecast call (often a 429 under the rate limit) should not erase a location's
+    // last good forecast. `observed_at` is empty or null until a forecast has loaded once.
+    if (!forecastLoaded && previous?.observed_at) {
+      snapshot.condition = previous.condition ?? snapshot.condition;
+      snapshot.observed_at = previous.observed_at;
+      snapshot.area = previous.area;
+      snapshot.valid_period_text = previous.valid_period_text;
     }
 
     if (temperature.status === 'fulfilled') snapshot.temperature_c = temperature.value.value;

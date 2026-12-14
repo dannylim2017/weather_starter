@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { WeatherProviderError, type WeatherSnapshot } from '../weather.js';
+import { WeatherProviderError, type SavedForecast, type WeatherSnapshot } from '../weather.js';
 
 const weather: WeatherSnapshot = {
   condition: 'Cloudy',
@@ -31,6 +31,7 @@ const weather: WeatherSnapshot = {
 describe('locations API', () => {
   let tempDir: string;
   let weatherFailure: WeatherProviderError | null = null;
+  let previousSeen: SavedForecast | null | undefined;
   let app: Awaited<ReturnType<typeof import('../server.js').createApp>>;
 
   beforeAll(async () => {
@@ -43,7 +44,8 @@ describe('locations API', () => {
       serveFrontend: false,
       enableRequestLogging: false,
       weatherClient: {
-        async getCurrentWeather() {
+        async getCurrentWeather(_latitude, _longitude, previous) {
+          previousSeen = previous;
           if (weatherFailure) throw weatherFailure;
           return weather;
         },
@@ -113,6 +115,17 @@ describe('locations API', () => {
     const saved = await request(app).get(`/api/locations/${created.body.id}`).expect(200);
     expect(saved.body.weather.condition).toBe('Cloudy');
     expect(saved.body.weather.temperature_c).toBe(29);
+  });
+
+  it('passes the saved weather to the client on refresh', async () => {
+    const created = await request(app)
+      .post('/api/locations')
+      .send({ latitude: 1.34, longitude: 103.85 })
+      .expect(201);
+
+    await request(app).post(`/api/locations/${created.body.id}/refresh`).expect(200);
+    expect(previousSeen?.condition).toBe('Cloudy');
+    expect(previousSeen?.observed_at).toBe(weather.observed_at);
   });
 
   it('still creates the location but reports the weather error', async () => {

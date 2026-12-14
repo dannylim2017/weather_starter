@@ -245,6 +245,77 @@ describe('SingaporeWeatherClient forecasts (24-hour + 4-day)', () => {
     expect(snapshot.temperature_c).toBeNull();
   });
 
+  describe('keeping the last good forecast', () => {
+    const previous = {
+      condition: 'Thundery Showers',
+      observed_at: '2026-11-16T11:06:44+08:00',
+      source: 'api-open.data.gov.sg',
+      area: 'City',
+      valid_period_text: '11.00 am to 1.00 pm',
+      temperature_c: 27,
+      humidity_percent: 90,
+      rainfall_mm: 2,
+      wind_speed_knots: 5,
+      wind_direction_degrees: 180,
+      forecast_low_c: 23,
+      forecast_high_c: 31,
+      uv_index: 1,
+      psi_twenty_four_hourly: 40,
+      pm25_one_hourly: 8,
+      air_quality_region: 'central',
+      forecast_periods: [],
+      daily_forecast: [],
+    };
+
+    it('keeps the saved area, condition and observed time when the forecast call fails', async () => {
+      respond({
+        'two-hr-forecast': 429,
+        'twenty-four-hr-forecast': twentyFour,
+        '4-day-weather-forecast': fourDay,
+      });
+      const snapshot = await new SingaporeWeatherClient({ rateLimitWaitMs: 0 }).getCurrentWeather(
+        1.296,
+        103.847,
+        previous
+      );
+
+      expect(snapshot.area).toBe('City');
+      expect(snapshot.condition).toBe('Thundery Showers');
+      expect(snapshot.observed_at).toBe('2026-11-16T11:06:44+08:00');
+      expect(snapshot.valid_period_text).toBe('11.00 am to 1.00 pm');
+      // Sources that did answer are still updated; failed ones are not copied over.
+      expect(snapshot.forecast_high_c).toBe(33);
+      expect(snapshot.temperature_c).toBeNull();
+    });
+
+    it('has nothing to keep for a location that was never refreshed', async () => {
+      respond({ 'two-hr-forecast': 500, 'twenty-four-hr-forecast': twentyFour });
+      // What a new location has saved before its first successful refresh (db.ts defaultWeather).
+      const snapshot = await new SingaporeWeatherClient().getCurrentWeather(1.296, 103.847, {
+        condition: 'Not refreshed',
+        observed_at: null,
+        area: null,
+        valid_period_text: null,
+      });
+
+      expect(snapshot.condition).toBe('Unavailable');
+      expect(snapshot.area).toBeNull();
+    });
+
+    it('replaces the saved forecast when the forecast call succeeds', async () => {
+      respond({ 'two-hr-forecast': payload, 'twenty-four-hr-forecast': twentyFour });
+      const snapshot = await new SingaporeWeatherClient().getCurrentWeather(
+        1.296,
+        103.847,
+        previous
+      );
+
+      expect(snapshot.area).toBe('City');
+      expect(snapshot.condition).toBe('Partly Cloudy (Day)');
+      expect(snapshot.observed_at).toBe('2026-11-16T13:06:44+08:00');
+    });
+  });
+
   it('throws the provider error from getCurrentWeather when every source fails', async () => {
     respond({});
     await expect(new SingaporeWeatherClient().getCurrentWeather(1.3, 103.8)).rejects.toThrow(
