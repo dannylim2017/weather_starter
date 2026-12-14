@@ -38,6 +38,12 @@ Nothing left from the original 18-idea list. Add new ideas here.
 - Adaptive Weather: the day-fair, rain, storm and night skies were checked by forcing `data-sky` by hand, because live data only gave day-cloud while testing. The condition-to-sky mapping (`skyFor`) has no unit test yet.
 - High Contrast: checked at 1280px wide; it looks cramped in a ~535px pane (large type). Not audited with a contrast checker or a screen reader, so the WCAG AAA claim is unverified.
 - Google Fonts: all theme fonts load up front (about 20 families). Could load per theme.
+- Security review, 2026-12-11 (today's retry, cache branch, theme fix and dev tooling). App code: no issues. Open items, not changed:
+  - The `chrome-devtools` skill's `allowed-tools: Bash(mcporter:*), PowerShell(mcporter:*)` pre-approves every `mcporter` command, including `call --stdio <any command>` and `--header` with env-var expansion. The user chose to keep it (course setup).
+  - `.claude/settings.local.json` has `"enableAllProjectMcpServers": true`, so any server added to `.mcp.json` (for example by a pull) starts without approval; `enabledMcpjsonServers: ["sqlite"]` would be enough.
+  - The Portless proxy listens on `0.0.0.0:1355` and the API has no auth: `GET /api/locations` answered 200 through this machine's LAN address. Reachability from other devices depends on Windows Firewall (not tested).
+  - Unpinned dev servers: `npx -y chrome-devtools-mcp@latest` (`config/mcporter.json`) and `mcp-server-sqlite` (`.mcp.json`).
+  - Fixed: `.claude/skills/sg-weather-api/scripts/probe.mjs` now sends `WEATHER_API_KEY` only to `https://*.data.gov.sg`.
 - No ESLint/Prettier config or scripts, empty Husky pre-commit hook. `npm test`: 26 passed, and `npx tsc --noEmit -p frontend` is clean (2026-12-03). The theme work itself has no automated tests. 2026-12-11, after the rate-limit retry change: `npm test` 29 passed, type check clean. Sandboxed agents may see 4 API tests fail with `connect EACCES 127.0.0.1`; that is a sandbox limit on localhost connections, not a bug. Report it as "could not run in this sandbox".
 
 ## Weather and map work committed together with the themes
