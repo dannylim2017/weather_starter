@@ -53,10 +53,10 @@ describe('SingaporeWeatherClient.snapshotFromPayload (two-hr-forecast)', () => {
 
   it('throws a provider error for an error payload or an empty response', () => {
     expect(() => client.snapshotFromPayload({ code: 1, errorMsg: 'boom' }, 1.3, 103.8)).toThrow(
-      WeatherProviderError,
+      WeatherProviderError
     );
     expect(() => client.snapshotFromPayload({ data: { items: [] } }, 1.3, 103.8)).toThrow(
-      'Forecast response has no items',
+      'Forecast response has no items'
     );
   });
 });
@@ -128,7 +128,7 @@ describe('SingaporeWeatherClient.fetchAirQuality (psi + pm25)', () => {
   it('throws when both requests fail', async () => {
     respond({ psi: 500, pm25: 500 });
     await expect(new SingaporeWeatherClient().fetchAirQuality(1.3, 103.8)).rejects.toThrow(
-      WeatherProviderError,
+      WeatherProviderError
     );
   });
 });
@@ -225,7 +225,7 @@ describe('SingaporeWeatherClient forecasts (24-hour + 4-day)', () => {
   it('propagates a provider error for the 4-day forecast', async () => {
     respond({ '4-day-weather-forecast': 500 });
     await expect(new SingaporeWeatherClient().fetchFourDayForecast()).rejects.toThrow(
-      WeatherProviderError,
+      WeatherProviderError
     );
   });
 
@@ -248,14 +248,14 @@ describe('SingaporeWeatherClient forecasts (24-hour + 4-day)', () => {
   it('throws the provider error from getCurrentWeather when every source fails', async () => {
     respond({});
     await expect(new SingaporeWeatherClient().getCurrentWeather(1.3, 103.8)).rejects.toThrow(
-      new WeatherProviderError('Weather provider returned HTTP 404'),
+      new WeatherProviderError('Weather provider returned HTTP 404')
     );
   });
 
   it('reports an unreachable provider when fetch itself fails', async () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('fetch failed'));
     await expect(new SingaporeWeatherClient().getCurrentWeather(1.3, 103.8)).rejects.toThrow(
-      'Unable to reach weather provider',
+      'Unable to reach weather provider'
     );
   });
 });
@@ -280,7 +280,7 @@ describe('SingaporeWeatherClient rate limits (HTTP 429)', () => {
         data: null,
         errorMsg: 'Rate limit exceeded.',
       }),
-      { status: 429 },
+      { status: 429 }
     );
 
   afterEach(() => {
@@ -308,7 +308,7 @@ describe('SingaporeWeatherClient rate limits (HTTP 429)', () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => rateLimited());
 
     await expect(new SingaporeWeatherClient({ rateLimitWaitMs: 0 }).fetchUvIndex()).rejects.toThrow(
-      'Weather provider rate limit reached (HTTP 429)',
+      'Weather provider rate limit reached (HTTP 429)'
     );
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
@@ -319,7 +319,7 @@ describe('SingaporeWeatherClient rate limits (HTTP 429)', () => {
       .mockImplementation(async () => new Response('{}', { status: 500 }));
 
     await expect(new SingaporeWeatherClient({ rateLimitWaitMs: 0 }).fetchUvIndex()).rejects.toThrow(
-      'Weather provider returned HTTP 500',
+      'Weather provider returned HTTP 500'
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });

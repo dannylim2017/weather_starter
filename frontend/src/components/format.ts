@@ -9,7 +9,7 @@ export function formatTemperature(value: number | null | undefined): string {
  */
 export function formatObservedAt(
   iso: string | null | undefined,
-  now: Date = new Date(),
+  now: Date = new Date()
 ): string | null {
   if (!iso) return null;
   const observed = new Date(iso);

@@ -43,7 +43,7 @@ export function StoreProvider({ children }: ProviderProps) {
       if (trigger === 'manual') setError(null);
       logInteraction(
         trigger === 'manual' ? 'location_refresh_clicked' : 'location_auto_refresh_started',
-        { locationId: id },
+        { locationId: id }
       );
       try {
         await refreshLocation(id);
@@ -54,14 +54,14 @@ export function StoreProvider({ children }: ProviderProps) {
         setError(
           trigger === 'auto'
             ? new Error(`Showing saved weather; it could not be updated: ${message}`)
-            : err,
+            : err
         );
         logInteraction('location_refresh_failed', { locationId: id, trigger, error: message });
       } finally {
         setRefreshingId(null);
       }
     },
-    [load],
+    [load]
   );
 
   useEffect(() => {
@@ -99,7 +99,7 @@ export function StoreProvider({ children }: ProviderProps) {
         setIsAdding(false);
         if (created?.weather_error) {
           setError(
-            new Error(`Location added, but weather could not load: ${created.weather_error}`),
+            new Error(`Location added, but weather could not load: ${created.weather_error}`)
           );
         }
         logInteraction('location_created', {
@@ -117,7 +117,7 @@ export function StoreProvider({ children }: ProviderProps) {
         throw err;
       }
     },
-    [load],
+    [load]
   );
 
   const refresh = useCallback((id: number) => runRefresh(id, 'manual'), [runRefresh]);
@@ -138,7 +138,7 @@ export function StoreProvider({ children }: ProviderProps) {
         });
       }
     },
-    [load],
+    [load]
   );
 
   const value: StoreValue = {

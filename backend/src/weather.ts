@@ -178,7 +178,7 @@ export class SingaporeWeatherClient {
       timeoutMs?: number;
       userAgent?: string;
       rateLimitWaitMs?: number;
-    } = {},
+    } = {}
   ) {}
 
   async getCurrentWeather(latitude: number, longitude: number): Promise<WeatherSnapshot> {
@@ -187,21 +187,21 @@ export class SingaporeWeatherClient {
     const settle = async <T>(task: () => Promise<T>): Promise<PromiseSettledResult<T>> =>
       task().then(
         (value) => ({ status: 'fulfilled', value }) as const,
-        (reason: unknown) => ({ status: 'rejected', reason }) as const,
+        (reason: unknown) => ({ status: 'rejected', reason }) as const
       );
     const forecast = await settle(() => this.fetchLatestForecastPayload());
     const temperature = await settle(() =>
-      this.fetchNearestReading('air-temperature', latitude, longitude),
+      this.fetchNearestReading('air-temperature', latitude, longitude)
     );
     const humidity = await settle(() =>
-      this.fetchNearestReading('relative-humidity', latitude, longitude),
+      this.fetchNearestReading('relative-humidity', latitude, longitude)
     );
     const rainfall = await settle(() => this.fetchNearestReading('rainfall', latitude, longitude));
     const windSpeed = await settle(() =>
-      this.fetchNearestReading('wind-speed', latitude, longitude),
+      this.fetchNearestReading('wind-speed', latitude, longitude)
     );
     const windDirection = await settle(() =>
-      this.fetchNearestReading('wind-direction', latitude, longitude),
+      this.fetchNearestReading('wind-direction', latitude, longitude)
     );
     const uv = await settle(() => this.fetchUvIndex());
     const air = await settle(() => this.fetchAirQuality(latitude, longitude));
@@ -272,12 +272,12 @@ export class SingaporeWeatherClient {
       | 'wind-speed'
       | 'wind-direction',
     latitude: number,
-    longitude: number,
+    longitude: number
   ): Promise<{ value: number | null; timestamp: string | null }> {
     const payload = await this.fetchReadingPayload(endpoint);
     if (payload.code !== undefined && payload.code !== 0) {
       throw new WeatherProviderError(
-        payload.errorMsg ?? `Weather provider returned an error for ${endpoint}`,
+        payload.errorMsg ?? `Weather provider returned an error for ${endpoint}`
       );
     }
 
@@ -291,7 +291,7 @@ export class SingaporeWeatherClient {
     const valueByStation = new Map(
       values
         .map((entry) => [entry.stationId, Number(entry.value)] as const)
-        .filter((entry): entry is [string, number] => Boolean(entry[0]) && !Number.isNaN(entry[1])),
+        .filter((entry): entry is [string, number] => Boolean(entry[0]) && !Number.isNaN(entry[1]))
     );
     const station = nearestStation(stations, latitude, longitude, valueByStation);
     return {
@@ -308,7 +308,7 @@ export class SingaporeWeatherClient {
     const payload = await this.fetchJson<UvPayload>(`${this.apiBaseUrl()}/v2/real-time/api/uv`);
     if (payload.code !== undefined && payload.code !== 0) {
       throw new WeatherProviderError(
-        payload.errorMsg ?? 'Weather provider returned an error for uv',
+        payload.errorMsg ?? 'Weather provider returned an error for uv'
       );
     }
 
@@ -322,7 +322,7 @@ export class SingaporeWeatherClient {
 
   async fetchAirQuality(
     latitude: number,
-    longitude: number,
+    longitude: number
   ): Promise<{
     psi: number | null;
     pm25: number | null;
@@ -333,11 +333,11 @@ export class SingaporeWeatherClient {
     // one dataset still leaves the other available.
     const load = async (endpoint: 'psi' | 'pm25'): Promise<PsiPayload> => {
       const payload = await this.fetchJson<PsiPayload>(
-        `${this.apiBaseUrl()}/v2/real-time/api/${endpoint}`,
+        `${this.apiBaseUrl()}/v2/real-time/api/${endpoint}`
       );
       if (payload.code !== undefined && payload.code !== 0) {
         throw new WeatherProviderError(
-          payload.errorMsg ?? 'Weather provider returned an air quality error',
+          payload.errorMsg ?? 'Weather provider returned an air quality error'
         );
       }
       return payload;
@@ -345,11 +345,11 @@ export class SingaporeWeatherClient {
     const [psiResult, pm25Result] = [
       await load('psi').then(
         (value) => ({ ok: true, value }) as const,
-        (error: unknown) => ({ ok: false, error }) as const,
+        (error: unknown) => ({ ok: false, error }) as const
       ),
       await load('pm25').then(
         (value) => ({ ok: true, value }) as const,
-        (error: unknown) => ({ ok: false, error }) as const,
+        (error: unknown) => ({ ok: false, error }) as const
       ),
     ];
     if (!psiResult.ok && !pm25Result.ok) throw psiResult.error;
@@ -373,7 +373,7 @@ export class SingaporeWeatherClient {
 
   async fetchTwentyFourHourForecast(
     latitude: number,
-    longitude: number,
+    longitude: number
   ): Promise<{
     low: number | null;
     high: number | null;
@@ -381,11 +381,11 @@ export class SingaporeWeatherClient {
     timestamp: string | null;
   }> {
     const payload = await this.fetchJson<TwentyFourHourPayload>(
-      `${this.apiBaseUrl()}/v2/real-time/api/twenty-four-hr-forecast`,
+      `${this.apiBaseUrl()}/v2/real-time/api/twenty-four-hr-forecast`
     );
     if (payload.code !== undefined && payload.code !== 0) {
       throw new WeatherProviderError(
-        payload.errorMsg ?? 'Weather provider returned a 24-hour forecast error',
+        payload.errorMsg ?? 'Weather provider returned a 24-hour forecast error'
       );
     }
 
@@ -406,7 +406,7 @@ export class SingaporeWeatherClient {
 
   async fetchFourDayForecast(): Promise<{ days: DailyForecast[]; timestamp: string | null }> {
     const payload = await this.fetchJson<FourDayPayload>(
-      `${this.legacyApiBaseUrl()}/v1/environment/4-day-weather-forecast`,
+      `${this.legacyApiBaseUrl()}/v1/environment/4-day-weather-forecast`
     );
     const item = payload.items?.[0];
     return {
@@ -484,7 +484,7 @@ export class SingaporeWeatherClient {
   snapshotFromPayload(
     payload: ForecastPayload,
     latitude: number,
-    longitude: number,
+    longitude: number
   ): WeatherSnapshot {
     if (payload.code !== undefined && payload.code !== 0) {
       throw new WeatherProviderError(payload.errorMsg ?? 'Weather provider returned an error');
@@ -506,7 +506,7 @@ export class SingaporeWeatherClient {
     const forecastByArea = new Map(
       forecasts
         .filter((entry) => entry.area && entry.forecast)
-        .map((entry) => [entry.area as string, entry.forecast as string]),
+        .map((entry) => [entry.area as string, entry.forecast as string])
     );
 
     const nearestArea = nearestAreaName(areaMetadata, latitude, longitude);
@@ -583,7 +583,7 @@ export class SingaporeWeatherClient {
 function nearestAreaName(
   areaMetadata: AreaMetadata[],
   latitude: number,
-  longitude: number,
+  longitude: number
 ): string | null {
   let nearest: { name: string; distance: number } | null = null;
 
@@ -604,7 +604,7 @@ function nearestAreaName(
 function nearestRegionName(
   regions: RegionMetadata[],
   latitude: number,
-  longitude: number,
+  longitude: number
 ): string | null {
   let nearest: { name: string; distance: number } | null = null;
 
@@ -626,7 +626,7 @@ function nearestStation(
   stations: WeatherStation[],
   latitude: number,
   longitude: number,
-  valueByStation: Map<string, number>,
+  valueByStation: Map<string, number>
 ): { id: string; distance: number } | null {
   let nearest: { id: string; distance: number } | null = null;
 
@@ -660,7 +660,7 @@ function numberOrNull(value: number | string | undefined): number | null {
 
 function valueForRegion(
   values: Record<string, number | string> | undefined,
-  region: string | null,
+  region: string | null
 ): number | null {
   if (!values || !region) return null;
   return numberOrNull(values[region]);

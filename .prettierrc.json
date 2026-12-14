@@ -1,8 +1,8 @@
 {
-  "$schema": "https://json.schemastore.org/prettierrc",
-  "printWidth": 100,
-  "singleQuote": true,
   "semi": true,
-  "trailingComma": "all",
+  "singleQuote": true,
+  "tabWidth": 2,
+  "trailingComma": "es5",
+  "printWidth": 100,
   "endOfLine": "auto"
 }

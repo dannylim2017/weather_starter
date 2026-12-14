@@ -48,6 +48,6 @@ export function MapFullscreen({ onClose }: MapFullscreenProps) {
         <CloseIcon className="h-5 w-5" />
       </button>
     </div>,
-    document.body,
+    document.body
   );
 }
