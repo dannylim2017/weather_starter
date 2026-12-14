@@ -28,6 +28,8 @@ function FitToLocations({ locations }: { locations: Location[] }) {
   // Re-fit only when the set of coordinates changes (add/delete), not on every refresh.
   const signature = locations.map((l) => `${l.id}:${l.latitude},${l.longitude}`).join('|');
   const locationsRef = useRef(locations);
+  // Latest-value ref: only read inside the effect and its ResizeObserver, never during render.
+  // eslint-disable-next-line react-hooks/refs
   locationsRef.current = locations;
 
   useEffect(() => {

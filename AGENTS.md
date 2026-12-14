@@ -12,6 +12,7 @@ npm run dev          # Express + Vite via Portless -> http://weather-starter.loc
 npm test             # Vitest, run once (backend/src and frontend/src *.test.ts)
 npm run build        # build frontend, compile backend
 npm run format       # Prettier, whole repo (config: .prettierrc.json)
+npm run lint         # ESLint, whole repo (config: eslint.config.js)
 npm run doctor       # check /health and /api/locations on a running server
 npm run reset        # delete the local SQLite db (backend/weather.db)
 npm run db:generate  # after editing backend/src/schema.ts
@@ -32,7 +33,7 @@ Tests run serially in forked processes (see `vitest.config.ts`); don't enable fi
 
 - TypeScript everywhere, ES modules. Tailwind utility classes in components; no CSS modules.
 - Windows is a supported dev platform: no POSIX-only env var syntax in npm scripts, and `spawn` needs `shell: true`.
-- Prettier formats everything from one root config, `.prettierrc.json` (the course settings: 100 columns, 2-space indent, single quotes, semicolons, `es5` trailing commas; plus `endOfLine: auto`); run `npm run format` before committing. ESLint is installed but has no config or script yet, and `.husky/pre-commit` is empty, so nothing enforces style automatically.
+- Prettier formats everything from one root config, `.prettierrc.json` (the course settings: 100 columns, 2-space indent, single quotes, semicolons, `es5` trailing commas; plus `endOfLine: auto`); run `npm run format` before committing. ESLint lints everything from one root flat config, `eslint.config.js` (JS + typescript-eslint recommended everywhere, React and React Hooks rules for `frontend/src`, `eslint-config-prettier` last); `npm run lint` should be clean. `.husky/pre-commit` is empty, so nothing enforces either automatically.
 - Commit messages use a conventional prefix (`fix:`, `chore:`, `feat:`).
 
 ## Themes (easy to break)
