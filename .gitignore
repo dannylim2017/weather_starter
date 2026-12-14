@@ -22,6 +22,9 @@ dist/
 docs/.astro/
 docs/dist/
 
+# agent-browser screenshots
+shots/
+
 # Logs
 backend/logs/
 npm-debug.log*
