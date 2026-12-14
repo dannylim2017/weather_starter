@@ -32,9 +32,7 @@ export function MapCard() {
         </button>
       </header>
       {/* `isolate` keeps Leaflet's internal z-indexes from escaping above page overlays. */}
-      <div className="isolate h-72">
-        {!isExpanded && <MapView interactive={false} />}
-      </div>
+      <div className="isolate h-72">{!isExpanded && <MapView interactive={false} />}</div>
       {isExpanded && <MapFullscreen onClose={close} />}
     </section>
   );

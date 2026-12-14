@@ -4,8 +4,7 @@
   color-scheme: light;
   --app-background:
     radial-gradient(120% 90% at 50% 0%, rgba(255, 250, 235, 0.9) 0%, transparent 70%),
-    repeating-linear-gradient(45deg, rgba(120, 90, 50, 0.025) 0 2px, transparent 2px 5px),
-    #efe4c8;
+    repeating-linear-gradient(45deg, rgba(120, 90, 50, 0.025) 0 2px, transparent 2px 5px), #efe4c8;
   --pa-ink: #3a2a1a;
   --pa-soft: rgba(58, 42, 26, 0.7);
   --pa-faint: rgba(58, 42, 26, 0.52);

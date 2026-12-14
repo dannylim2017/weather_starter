@@ -55,11 +55,7 @@
 }
 
 [data-theme='cockpit-hud'] section[class*='bg-white/['] {
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--ck-line) 0 1px,
-    transparent 1px 10px
-  );
+  background-image: repeating-linear-gradient(90deg, var(--ck-line) 0 1px, transparent 1px 10px);
   background-size: 100% 5px;
   background-repeat: no-repeat;
   background-position: top left;

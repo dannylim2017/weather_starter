@@ -11,6 +11,7 @@ npm install
 npm run dev          # Express + Vite via Portless -> http://weather-starter.localhost:1355
 npm test             # Vitest, run once (backend/src and frontend/src *.test.ts)
 npm run build        # build frontend, compile backend
+npm run format       # Prettier, whole repo (config: .prettierrc.json)
 npm run doctor       # check /health and /api/locations on a running server
 npm run reset        # delete the local SQLite db (backend/weather.db)
 npm run db:generate  # after editing backend/src/schema.ts
@@ -31,7 +32,7 @@ Tests run serially in forked processes (see `vitest.config.ts`); don't enable fi
 
 - TypeScript everywhere, ES modules. Tailwind utility classes in components; no CSS modules.
 - Windows is a supported dev platform: no POSIX-only env var syntax in npm scripts, and `spawn` needs `shell: true`.
-- ESLint and Prettier are installed but there is no config or npm script yet, and `.husky/pre-commit` is empty. Nothing enforces style automatically, so match the surrounding code.
+- Prettier formats everything from one root config, `.prettierrc.json` (100 columns, single quotes, trailing commas); run `npm run format` before committing. ESLint is installed but has no config or script yet, and `.husky/pre-commit` is empty, so nothing enforces style automatically.
 - Commit messages use a conventional prefix (`fix:`, `chore:`, `feat:`).
 
 ## Themes (easy to break)

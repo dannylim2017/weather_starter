@@ -50,7 +50,14 @@
 
 [data-theme='cyberpunk-neon'] section[class*='bg-white/['],
 [data-theme='cyberpunk-neon'] [class*='bg-white/['][class*='cursor-pointer'] {
-  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  clip-path: polygon(
+    0 0,
+    calc(100% - 16px) 0,
+    100% 16px,
+    100% 100%,
+    16px 100%,
+    0 calc(100% - 16px)
+  );
 }
 
 [data-theme='cyberpunk-neon'] [class*='bg-white/['],

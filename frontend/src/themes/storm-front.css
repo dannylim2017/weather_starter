@@ -23,7 +23,14 @@
 
 [data-theme='storm-front'] section[class*='bg-white/['],
 [data-theme='storm-front'] [class*='bg-white/['][class*='rounded-2xl'] {
-  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
 }
 
 [data-theme='storm-front'] [class*='bg-white/['],

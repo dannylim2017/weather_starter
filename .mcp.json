@@ -3,13 +3,7 @@
     "sqlite": {
       "type": "stdio",
       "command": "uvx",
-      "args": [
-        "--with",
-        "mcp<2",
-        "mcp-server-sqlite",
-        "--db-path",
-        "backend/weather.db"
-      ],
+      "args": ["--with", "mcp<2", "mcp-server-sqlite", "--db-path", "backend/weather.db"],
       "env": {}
     }
   }
