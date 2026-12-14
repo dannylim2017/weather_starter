@@ -6,7 +6,7 @@ const payload = {
   data: {
     area_metadata: [
       { name: 'Bishan', label_location: { latitude: 1.350772, longitude: 103.839 } },
-      { name: 'Jurong West', label_location: { latitude: 1.34039, longitude: 103.70 } },
+      { name: 'Jurong West', label_location: { latitude: 1.34039, longitude: 103.7 } },
       { name: 'City', label_location: { latitude: 1.292, longitude: 103.844 } },
     ],
     items: [
@@ -52,9 +52,9 @@ describe('SingaporeWeatherClient.snapshotFromPayload (two-hr-forecast)', () => {
   });
 
   it('throws a provider error for an error payload or an empty response', () => {
-    expect(() =>
-      client.snapshotFromPayload({ code: 1, errorMsg: 'boom' }, 1.3, 103.8),
-    ).toThrow(WeatherProviderError);
+    expect(() => client.snapshotFromPayload({ code: 1, errorMsg: 'boom' }, 1.3, 103.8)).toThrow(
+      WeatherProviderError,
+    );
     expect(() => client.snapshotFromPayload({ data: { items: [] } }, 1.3, 103.8)).toThrow(
       'Forecast response has no items',
     );
@@ -274,7 +274,12 @@ describe('SingaporeWeatherClient rate limits (HTTP 429)', () => {
   };
   const rateLimited = () =>
     new Response(
-      JSON.stringify({ code: 24, name: 'TOO_MANY_REQUESTS', data: null, errorMsg: 'Rate limit exceeded.' }),
+      JSON.stringify({
+        code: 24,
+        name: 'TOO_MANY_REQUESTS',
+        data: null,
+        errorMsg: 'Rate limit exceeded.',
+      }),
       { status: 429 },
     );
 
@@ -302,9 +307,9 @@ describe('SingaporeWeatherClient rate limits (HTTP 429)', () => {
   it('gives up after three attempts and reports the rate limit', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => rateLimited());
 
-    await expect(
-      new SingaporeWeatherClient({ rateLimitWaitMs: 0 }).fetchUvIndex(),
-    ).rejects.toThrow('Weather provider rate limit reached (HTTP 429)');
+    await expect(new SingaporeWeatherClient({ rateLimitWaitMs: 0 }).fetchUvIndex()).rejects.toThrow(
+      'Weather provider rate limit reached (HTTP 429)',
+    );
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
@@ -313,9 +318,9 @@ describe('SingaporeWeatherClient rate limits (HTTP 429)', () => {
       .spyOn(globalThis, 'fetch')
       .mockImplementation(async () => new Response('{}', { status: 500 }));
 
-    await expect(
-      new SingaporeWeatherClient({ rateLimitWaitMs: 0 }).fetchUvIndex(),
-    ).rejects.toThrow('Weather provider returned HTTP 500');
+    await expect(new SingaporeWeatherClient({ rateLimitWaitMs: 0 }).fetchUvIndex()).rejects.toThrow(
+      'Weather provider returned HTTP 500',
+    );
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

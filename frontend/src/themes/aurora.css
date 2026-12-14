@@ -20,7 +20,8 @@
 [data-theme='aurora'] [class*='bg-white/1'] {
   background-color: rgba(6, 16, 20, 0.7);
   border-color: transparent;
-  background-image: linear-gradient(rgba(6, 16, 20, 0.92), rgba(6, 16, 20, 0.92)),
+  background-image:
+    linear-gradient(rgba(6, 16, 20, 0.92), rgba(6, 16, 20, 0.92)),
     linear-gradient(135deg, var(--au-teal), var(--au-violet) 55%, var(--au-magenta));
   background-origin: border-box;
   background-clip: padding-box, border-box;

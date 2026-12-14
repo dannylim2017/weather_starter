@@ -98,7 +98,9 @@ export function StoreProvider({ children }: ProviderProps) {
         if (targetId) setSelectedId(targetId);
         setIsAdding(false);
         if (created?.weather_error) {
-          setError(new Error(`Location added, but weather could not load: ${created.weather_error}`));
+          setError(
+            new Error(`Location added, but weather could not load: ${created.weather_error}`),
+          );
         }
         logInteraction('location_created', {
           locationId: targetId,

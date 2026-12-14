@@ -8,7 +8,8 @@ import { formatObservedAt, formatTemperature } from './format';
 
 export function Hero() {
   const { locations, refresh, refreshingId, error, clearError } = useStore();
-  const errorMessage = error instanceof Error ? error.message : error ? 'Something went wrong' : null;
+  const errorMessage =
+    error instanceof Error ? error.message : error ? 'Something went wrong' : null;
   const selected = useSelectedLocation();
 
   if (!selected) {

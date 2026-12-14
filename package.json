@@ -12,6 +12,7 @@
     "reset": "node scripts/reset.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "format": "prettier --write .",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
   },

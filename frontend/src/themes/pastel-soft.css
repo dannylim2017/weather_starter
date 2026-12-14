@@ -5,8 +5,7 @@
   --app-background:
     radial-gradient(50% 40% at 10% 5%, rgba(255, 205, 180, 0.8) 0%, transparent 70%),
     radial-gradient(50% 40% at 95% 25%, rgba(200, 185, 255, 0.7) 0%, transparent 70%),
-    radial-gradient(60% 50% at 30% 100%, rgba(185, 240, 215, 0.8) 0%, transparent 70%),
-    #fff6f0;
+    radial-gradient(60% 50% at 30% 100%, rgba(185, 240, 215, 0.8) 0%, transparent 70%), #fff6f0;
   --ps-ink: #5b4e4a;
   --ps-soft: rgba(91, 78, 74, 0.72);
   --ps-faint: rgba(91, 78, 74, 0.52);

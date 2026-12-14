@@ -38,11 +38,7 @@
 
 :root[data-theme='adaptive'][data-sky='rain'] {
   --ad-bg:
-    repeating-linear-gradient(
-      105deg,
-      rgba(190, 215, 240, 0.07) 0 1px,
-      transparent 1px 14px
-    ),
+    repeating-linear-gradient(105deg, rgba(190, 215, 240, 0.07) 0 1px, transparent 1px 14px),
     linear-gradient(175deg, #3f5568 0%, #33475a 55%, #28394a 100%);
   --ad-card: rgba(18, 32, 46, 0.6);
   --ad-line: rgba(150, 190, 225, 0.28);

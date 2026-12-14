@@ -17,33 +17,34 @@ For how to add or change a theme, see the "Themes" section of `AGENTS.md`. For w
 
 "Density" is how tightly the layout is packed. Where a theme changes the base font size, it is noted.
 
-| # | Theme (`id`) | Idea | Colour | Type | Cards | Density |
-|---|---|---|---|---|---|---|
-| – | Apple (`apple`) | The original look, saved as a theme. The default. | Blue-grey gradient, white text | System sans, light weights | Frosted translucent white, blur | Comfortable |
-| 1 | Clear Sky (`clear-sky`) | Bright, optimistic daytime | Sky blue and white, sun-yellow focus ring and glow | Nunito | Soft white cards, light shadow, 16px radius | Comfortable |
-| 2 | Midnight Observatory (`midnight-observatory`) | Calm night-sky dark mode | Navy and indigo, star-white text, cyan accents | Space Grotesk | Translucent navy panels, thin indigo borders | Comfortable |
-| 3 | Glassmorphism (`glassmorphism`) | Frosted layers over a vivid gradient | Pink, violet and blue gradient, white text | Poppins, light | Blurred translucent glass, glowing edges, 24px radius | Airy |
-| 4 | Retro Terminal (`retro-terminal`) | Old-school CRT weather station | Black with phosphor green | IBM Plex Mono, VT323 headings | Square bordered boxes, `>` before section labels, scanlines | Dense (14px base) |
-| 5 | Paper Almanac (`paper-almanac`) | Farmer's almanac on aged stock | Cream, ink brown, brick red | Lora body, Playfair Display headings, small caps labels | Flat, 3px double-rule border, 4px radius | Comfortable |
-| 6 | Swiss Minimal (`swiss-minimal`) | Typographic, grid-driven | White and black, one red accent | Inter Tight, very large temperature | No shadows, no radius, hairline rules, red left bar on selected | Compact (15px base) |
-| 7 | Neo-Brutalist (`neo-brutalist`) | Loud, chunky, playful | Yellow, pink and blue on off-white | Space Mono, Archivo Black headings | 3px black borders, hard offset shadows, 4px radius | Comfortable |
-| 8 | Pastel Soft (`pastel-soft`) | Gentle and friendly | Peach, mint and lavender, warm grey text | Quicksand, Fredoka headings | Pill-shaped, soft inner shadows, 28px radius | Airy |
-| 9 | Aurora (`aurora`) | Northern lights on a dark base | Black-green base, teal, violet and magenta glows | Sora | Dark cards with gradient borders | Comfortable |
-| 10 | Storm Front (`storm-front`) | Moody, high-contrast | Charcoal, lightning yellow, electric blue | Barlow Condensed, Oswald headings | Clipped corners, blue left edge, strong shadows | Dense (14.5px base) |
-| 11 | Solarized Warm (`solarized-warm`) | Easy on the eyes, developer-friendly | Solarized cream and slate, orange, blue and teal accents | Inter body, JetBrains Mono for numbers and labels | Flat, thin tan border, 6px radius, no shadow | Compact (15px base) |
-| 12 | Tropical Sunset (`tropical-sunset`) | Vacation-brochure warmth | Deep teal with gold, coral and magenta gradients | Poppins, Pacifico city name | Blurred teal cards, warm glow, 24px radius | Airy |
-| 13 | Nordic Frost (`nordic-frost`) | Cool, clean Scandinavian winter | Ice blue, pale grey, white, muted pine green | DM Sans, light weights | Faint borders, no shadow, 16px radius | Airy |
-| 14 | Newspaper Forecast (`newspaper-forecast`) | Broadsheet weather page | Off-white, black ink, one red spot colour | DM Serif Display headlines, Inter body | Rule lines instead of boxes, double rule under the city | Dense (14.5px base) |
-| 15 | Cyberpunk Neon (`cyberpunk-neon`) | Futuristic city at night | Near-black with neon magenta, cyan and yellow | Orbitron, Rajdhani | Neon outlines, notched corners, glow | Dense (14.5px base) |
-| 16 | Cockpit HUD (`cockpit-hud`) | Instrument-panel precision | Dark grey, aviation green, amber, white | Share Tech Mono | Thin bordered panels, tick marks along the top, 2px radius | Dense (14px base) |
-| 17 | High Contrast (`high-contrast`) | Maximum legibility, accessibility | Black on white, bold blue and yellow | Atkinson Hyperlegible, large | 2px black borders, no transparency, 44px minimum control height, thick focus ring | Comfortable, large type |
-| 18 | Adaptive Weather (`adaptive`) | Palette follows live conditions | Changes by sky (see below) | Inter | Cards tinted to match the current sky | Comfortable |
+| #   | Theme (`id`)                                  | Idea                                              | Colour                                                   | Type                                                    | Cards                                                                             | Density                 |
+| --- | --------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------- |
+| –   | Apple (`apple`)                               | The original look, saved as a theme. The default. | Blue-grey gradient, white text                           | System sans, light weights                              | Frosted translucent white, blur                                                   | Comfortable             |
+| 1   | Clear Sky (`clear-sky`)                       | Bright, optimistic daytime                        | Sky blue and white, sun-yellow focus ring and glow       | Nunito                                                  | Soft white cards, light shadow, 16px radius                                       | Comfortable             |
+| 2   | Midnight Observatory (`midnight-observatory`) | Calm night-sky dark mode                          | Navy and indigo, star-white text, cyan accents           | Space Grotesk                                           | Translucent navy panels, thin indigo borders                                      | Comfortable             |
+| 3   | Glassmorphism (`glassmorphism`)               | Frosted layers over a vivid gradient              | Pink, violet and blue gradient, white text               | Poppins, light                                          | Blurred translucent glass, glowing edges, 24px radius                             | Airy                    |
+| 4   | Retro Terminal (`retro-terminal`)             | Old-school CRT weather station                    | Black with phosphor green                                | IBM Plex Mono, VT323 headings                           | Square bordered boxes, `>` before section labels, scanlines                       | Dense (14px base)       |
+| 5   | Paper Almanac (`paper-almanac`)               | Farmer's almanac on aged stock                    | Cream, ink brown, brick red                              | Lora body, Playfair Display headings, small caps labels | Flat, 3px double-rule border, 4px radius                                          | Comfortable             |
+| 6   | Swiss Minimal (`swiss-minimal`)               | Typographic, grid-driven                          | White and black, one red accent                          | Inter Tight, very large temperature                     | No shadows, no radius, hairline rules, red left bar on selected                   | Compact (15px base)     |
+| 7   | Neo-Brutalist (`neo-brutalist`)               | Loud, chunky, playful                             | Yellow, pink and blue on off-white                       | Space Mono, Archivo Black headings                      | 3px black borders, hard offset shadows, 4px radius                                | Comfortable             |
+| 8   | Pastel Soft (`pastel-soft`)                   | Gentle and friendly                               | Peach, mint and lavender, warm grey text                 | Quicksand, Fredoka headings                             | Pill-shaped, soft inner shadows, 28px radius                                      | Airy                    |
+| 9   | Aurora (`aurora`)                             | Northern lights on a dark base                    | Black-green base, teal, violet and magenta glows         | Sora                                                    | Dark cards with gradient borders                                                  | Comfortable             |
+| 10  | Storm Front (`storm-front`)                   | Moody, high-contrast                              | Charcoal, lightning yellow, electric blue                | Barlow Condensed, Oswald headings                       | Clipped corners, blue left edge, strong shadows                                   | Dense (14.5px base)     |
+| 11  | Solarized Warm (`solarized-warm`)             | Easy on the eyes, developer-friendly              | Solarized cream and slate, orange, blue and teal accents | Inter body, JetBrains Mono for numbers and labels       | Flat, thin tan border, 6px radius, no shadow                                      | Compact (15px base)     |
+| 12  | Tropical Sunset (`tropical-sunset`)           | Vacation-brochure warmth                          | Deep teal with gold, coral and magenta gradients         | Poppins, Pacifico city name                             | Blurred teal cards, warm glow, 24px radius                                        | Airy                    |
+| 13  | Nordic Frost (`nordic-frost`)                 | Cool, clean Scandinavian winter                   | Ice blue, pale grey, white, muted pine green             | DM Sans, light weights                                  | Faint borders, no shadow, 16px radius                                             | Airy                    |
+| 14  | Newspaper Forecast (`newspaper-forecast`)     | Broadsheet weather page                           | Off-white, black ink, one red spot colour                | DM Serif Display headlines, Inter body                  | Rule lines instead of boxes, double rule under the city                           | Dense (14.5px base)     |
+| 15  | Cyberpunk Neon (`cyberpunk-neon`)             | Futuristic city at night                          | Near-black with neon magenta, cyan and yellow            | Orbitron, Rajdhani                                      | Neon outlines, notched corners, glow                                              | Dense (14.5px base)     |
+| 16  | Cockpit HUD (`cockpit-hud`)                   | Instrument-panel precision                        | Dark grey, aviation green, amber, white                  | Share Tech Mono                                         | Thin bordered panels, tick marks along the top, 2px radius                        | Dense (14px base)       |
+| 17  | High Contrast (`high-contrast`)               | Maximum legibility, accessibility                 | Black on white, bold blue and yellow                     | Atkinson Hyperlegible, large                            | 2px black borders, no transparency, 44px minimum control height, thick focus ring | Comfortable, large type |
+| 18  | Adaptive Weather (`adaptive`)                 | Palette follows live conditions                   | Changes by sky (see below)                               | Inter                                                   | Cards tinted to match the current sky                                             | Comfortable             |
 
 ## Design considerations
 
 These are the decisions and trade-offs worked out while building the themes.
 
 ### Shared approach
+
 - **No component changes.** The goal was to keep the existing data, map, add-location flow, refresh behaviour and backend API unchanged. Overriding classes from CSS guarantees the original look (`apple`) is untouched.
 - **Cost of that choice.** Themes depend on the components' class names. Changing `text-white*`, `bg-white/*`, `border-white/*`, `bg-black/*` or `uppercase` in a component can silently break every theme. Check all themes after such a change.
 - **Alternative if it hurts.** Move component colours into CSS variables and have themes set only variables. That touches every component, so it was deferred.
@@ -59,6 +60,7 @@ These are the decisions and trade-offs worked out while building the themes.
 - **One-off pieces.** Gradient text (Aurora, Tropical Sunset) uses `background-clip: text`. Cut corners (Storm Front, Cyberpunk Neon) use `clip-path`, so shadows are drawn inside the shape.
 
 ### Per-theme notes
+
 - **Apple.** Its only variable is `--app-background`; the rest of its look is the components' own classes.
 - **Midnight Observatory.** Stars are tiny radial gradients in the background. The selected card gets a cyan glow.
 - **Glassmorphism.** Uses `backdrop-filter`, so it needs a browser that supports it. The vivid background is what makes the blur visible.
@@ -72,12 +74,16 @@ These are the decisions and trade-offs worked out while building the themes.
 - **Cockpit HUD.** The tick marks along the top of each panel are a repeating gradient.
 
 ### High Contrast
+
 This is the one theme that changes size and layout, not just colour. It enlarges the body text, sets `min-height: 44px` on buttons and inputs, and uses a thick blue outline with a yellow halo for focus.
+
 - **Narrow screens.** At a narrow pane width (about 535px) the large type looks cramped. At 1280px wide it is fine.
 - **Not verified.** It has not been run through a contrast checker or a screen reader, so the "WCAG AAA" goal is unconfirmed.
 
 ### Adaptive Weather
+
 The only theme whose look depends on data.
+
 - **How it works.** `useAdaptiveSky()` in `frontend/src/adaptiveSky.ts` (called from `ThemeSelector`) sets `data-sky` on `<html>` while the theme is active. It reads the selected location's condition and the Singapore time. It never changes app data, and it removes the attribute when you switch theme. It re-checks every minute.
 - **Skies.** `day-fair`, `day-cloud`, `rain`, `storm`, `night`, each with its own gradient, card tint and accent.
   - Thunder in the condition text gives `storm`, then rain or showers give `rain`.
