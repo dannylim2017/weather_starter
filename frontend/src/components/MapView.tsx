@@ -53,7 +53,7 @@ function FitToLocations({ locations }: { locations: Location[] }) {
         });
       } else {
         const bounds = L.latLngBounds(
-          current.map((l) => [l.latitude, l.longitude] as L.LatLngTuple),
+          current.map((l) => [l.latitude, l.longitude] as L.LatLngTuple)
         );
         // Extra top padding leaves room for the weather labels that sit above each pin.
         map.fitBounds(bounds, {
