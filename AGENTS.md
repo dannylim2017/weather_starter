@@ -63,6 +63,22 @@ Use `agent-browser` (Vercel's CLI, installed globally with `npm install -g agent
 
 Before writing or changing code that uses a library API you're not sure of for the installed version, use the `library-docs` skill (`.claude/skills/library-docs/`). It reads `docs/reference/<package>@<version>.md` first and calls Context7 only on a cache miss or after an upgrade, then saves a short summary there. The cache is committed; keep it small (only what was needed), and replace a package's file when the package is upgraded. Context7 is set up per user, not in the repo: `claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp` (no API key; the free tier has low limits). Without its MCP tools, `npx -y ctx7 docs <libraryId> "<question>" --tag <version>` calls the same service.
 
+## Agent skills
+
+Project skills from `mattpocock/skills` live in `.agents/skills/` (pinned in `skills-lock.json`; `prd-to-plan` was copied by hand) and are linked into `.claude/skills/` by `npx skills`. Restore the links on a new machine with `npx skills install`.
+
+### Issue tracker
+
+Local Markdown: specs and tickets are files under `.scratch/<feature>/`, committed with the code; nothing is posted to GitHub. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Not used; a skill's triage label becomes a `Status:` line in the file. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context, no glossary; `docs/DECISIONS.md` plays the role of ADRs. See `docs/agents/domain.md`.
+
 ## Boundaries
 
 - **Never:** commit `.env*` (except `.env.example`), `backend/*.db*` or `backend/logs/`; hand-edit `backend/drizzle/`; change the API shape (`/api/locations*`) without being asked.
