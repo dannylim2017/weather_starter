@@ -25,7 +25,7 @@ Tests run serially in forked processes (see `vitest.config.ts`); don't enable fi
 
 ## Layout
 
-- `backend/src/` — `server.ts` (Express + Vite middleware), `db.ts`, `schema.ts`, `weather.ts` (data.gov.sg client), `routes/locations.ts`
+- `backend/src/` — `server.ts` (Express + Vite middleware), `db.ts`, `schema.ts`, `weather.ts` (data.gov.sg client), `routes/locations.ts`, `routes/areas.ts` (nearest forecast area)
 - `frontend/src/` — `state/store.tsx` (all app state), `api.ts`, `components/`, `index.css`, `theme.ts`, `themes/*.css`
 - `backend/drizzle/` — generated migrations; never hand-edit
 - `scripts/*.mjs` — dev/start/doctor/reset/link-skills helpers

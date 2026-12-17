@@ -1,6 +1,6 @@
 # Spec: Use my location
 
-Status: ready-for-agent
+Status: done (2026-12-17, branch `feat/use-my-location`; see `docs/STATUS.md`)
 
 Source: `/grill-me` session on 2026-12-17 (15 decisions, all accepted as recommended), then `/to-spec`. README Feature Task 2.
 

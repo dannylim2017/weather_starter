@@ -62,13 +62,16 @@ npm run db:migrate  # Apply Drizzle migrations to backend/weather.db
 
 ## API
 
-| Method | Endpoint                     | Description                    |
-| ------ | ---------------------------- | ------------------------------ |
-| `GET`  | `/health`                    | Health check                   |
-| `GET`  | `/api/locations`             | List all locations             |
-| `POST` | `/api/locations`             | Create a location              |
-| `GET`  | `/api/locations/:id`         | Get a single location          |
-| `POST` | `/api/locations/:id/refresh` | Refresh weather for a location |
+| Method | Endpoint                     | Description                                                     |
+| ------ | ---------------------------- | --------------------------------------------------------------- |
+| `GET`  | `/health`                    | Health check                                                    |
+| `GET`  | `/api/locations`             | List all locations                                              |
+| `POST` | `/api/locations`             | Create a location                                               |
+| `GET`  | `/api/locations/:id`         | Get a single location                                           |
+| `POST` | `/api/locations/:id/refresh` | Refresh weather for a location                                  |
+| `POST` | `/api/areas/nearest`         | Nearest forecast area to a position (used by "Use my location") |
+
+`POST /api/areas/nearest` takes `{ "latitude", "longitude" }` and returns the nearest 2-hour-forecast area's name and centre point, `{ "name", "latitude", "longitude" }`. It saves nothing. 422 when the coordinates are missing or not numbers, or with `"You appear to be outside Singapore"` outside latitude 1.1–1.5 / longitude 103.6–104.1; 502 when data.gov.sg is down and the area list has never loaded. The area list is cached in memory for 24 hours (an expired list is kept if the refetch fails). It is a POST so the user's position stays out of the request log, which records URLs.
 
 Create a location:
 
@@ -109,6 +112,7 @@ weather-starter/
 │       ├── weather.ts                 # Singapore weather API client
 │       └── routes/
 │           ├── locations.ts           # Location endpoints
+│           ├── areas.ts               # Nearest forecast area endpoint + area cache
 │           └── locations.test.ts      # Location API tests
 ├── frontend/
 │   ├── index.html
@@ -120,6 +124,7 @@ weather-starter/
 │       ├── main.tsx
 │       ├── App.tsx
 │       ├── api.ts
+│       ├── myLocation.ts              # "Use my location" flow (geolocation → nearest area → add)
 │       ├── state/
 │       ├── components/
 │       └── index.css
@@ -178,6 +183,8 @@ Add a `DELETE /api/locations/:id` endpoint and a delete button to each card in `
 | Frontend | Delete button in `SidebarCard.tsx`      |
 
 ### 2. Geolocation + auto-detect
+
+**Done** (spec: `.scratch/use-my-location/spec.md`). The button saves the nearest area's centre point, never the exact position, selects an area that is already in the list instead of adding a copy, and uses the new `POST /api/areas/nearest` endpoint.
 
 Add a "Use my location" button that detects the user's position, finds the nearest Singapore forecast area, and adds it automatically. Works on local development origins; if you need HTTPS, run Portless with `PORTLESS_HTTPS=1`.
 

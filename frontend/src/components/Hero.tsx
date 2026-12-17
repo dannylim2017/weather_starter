@@ -12,7 +12,25 @@ export function Hero() {
     error instanceof Error ? error.message : error ? 'Something went wrong' : null;
   const selected = useSelectedLocation();
 
+  const errorBanner = errorMessage && (
+    <div
+      role="alert"
+      className="flex items-start justify-between gap-3 rounded-2xl border border-red-300/30 bg-red-500/15 px-4 py-3 text-sm text-red-100 backdrop-blur-xl"
+    >
+      <span>{errorMessage}</span>
+      <button
+        type="button"
+        onClick={clearError}
+        aria-label="Dismiss error"
+        className="text-red-100/70 hover:text-red-50"
+      >
+        ×
+      </button>
+    </div>
+  );
+
   if (!selected) {
+    // The banner shows here too, e.g. "Use my location" failing before any location exists.
     return (
       <main className="flex flex-1 flex-col p-10">
         <div className="flex flex-1 items-center justify-center">
@@ -21,6 +39,7 @@ export function Hero() {
             <p className="mt-2 text-sm text-white/60">
               Add a Singapore coordinate from the sidebar to see its weather.
             </p>
+            {errorBanner && <div className="mx-auto mt-6 max-w-md text-left">{errorBanner}</div>}
           </div>
         </div>
       </main>
@@ -60,22 +79,7 @@ export function Hero() {
           {observed && <div className="mt-3 text-xs text-white/55">Updated {observed}</div>}
         </header>
 
-        {errorMessage && (
-          <div
-            role="alert"
-            className="flex items-start justify-between gap-3 rounded-2xl border border-red-300/30 bg-red-500/15 px-4 py-3 text-sm text-red-100 backdrop-blur-xl"
-          >
-            <span>{errorMessage}</span>
-            <button
-              type="button"
-              onClick={clearError}
-              aria-label="Dismiss error"
-              className="text-red-100/70 hover:text-red-50"
-            >
-              ×
-            </button>
-          </div>
-        )}
+        {errorBanner}
 
         {validPeriod && (
           <p className="px-2 pb-1 text-center text-xs text-white/65">{validPeriod}</p>

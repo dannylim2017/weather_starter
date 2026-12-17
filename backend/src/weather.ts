@@ -1,5 +1,10 @@
 export class WeatherProviderError extends Error {}
 
+/** The Singapore box the API accepts (inclusive): latitude 1.1-1.5, longitude 103.6-104.1. */
+export function isInSingapore(latitude: number, longitude: number): boolean {
+  return 1.1 <= latitude && latitude <= 1.5 && 103.6 <= longitude && longitude <= 104.1;
+}
+
 interface ForecastPayload {
   code?: number;
   errorMsg?: string;
@@ -170,6 +175,13 @@ export interface WeatherSnapshot {
   daily_forecast: DailyForecast[];
 }
 
+/** A 2-hour-forecast area and its centre point (the `label_location` data.gov.sg publishes). */
+export interface ForecastArea {
+  name: string;
+  latitude: number;
+  longitude: number;
+}
+
 /** The saved forecast fields a refresh can fall back to (nullable, as stored in the database). */
 export interface SavedForecast {
   condition: string | null;
@@ -288,6 +300,19 @@ export class SingaporeWeatherClient {
 
   async fetchLatestForecastPayload(): Promise<ForecastPayload> {
     return this.fetchJson(`${this.apiBaseUrl()}/v2/real-time/api/two-hr-forecast`);
+  }
+
+  /** The forecast areas (name and centre point), from the 2-hour forecast's area metadata. */
+  async getForecastAreas(): Promise<ForecastArea[]> {
+    const payload = await this.fetchLatestForecastPayload();
+    if (payload.code !== undefined && payload.code !== 0) {
+      throw new WeatherProviderError(payload.errorMsg ?? 'Weather provider returned an error');
+    }
+    const areas = forecastAreasFromMetadata((payload.data ?? payload).area_metadata ?? []);
+    if (areas.length === 0) {
+      throw new WeatherProviderError('Forecast response has no areas');
+    }
+    return areas;
   }
 
   async fetchNearestReading(
@@ -535,7 +560,9 @@ export class SingaporeWeatherClient {
         .map((entry) => [entry.area as string, entry.forecast as string])
     );
 
-    const nearestArea = nearestAreaName(areaMetadata, latitude, longitude);
+    const nearestArea =
+      nearestForecastArea(forecastAreasFromMetadata(areaMetadata), latitude, longitude)?.name ??
+      null;
     if (nearestArea && forecastByArea.has(nearestArea)) {
       return {
         condition: forecastByArea.get(nearestArea) as string,
@@ -606,25 +633,34 @@ export class SingaporeWeatherClient {
   }
 }
 
-function nearestAreaName(
-  areaMetadata: AreaMetadata[],
+function forecastAreasFromMetadata(areaMetadata: AreaMetadata[]): ForecastArea[] {
+  return areaMetadata.flatMap((area) => {
+    const latitude = Number(area.label_location?.latitude);
+    const longitude = Number(area.label_location?.longitude);
+    if (!area.name || Number.isNaN(latitude) || Number.isNaN(longitude)) return [];
+    return [{ name: area.name, latitude, longitude }];
+  });
+}
+
+/**
+ * The area whose centre is nearest (squared distance in degrees). Shared by the weather snapshot
+ * and `POST /api/areas/nearest`, so both always agree on the nearest area.
+ */
+export function nearestForecastArea(
+  areas: ForecastArea[],
   latitude: number,
   longitude: number
-): string | null {
-  let nearest: { name: string; distance: number } | null = null;
+): ForecastArea | null {
+  let nearest: { area: ForecastArea; distance: number } | null = null;
 
-  for (const area of areaMetadata) {
-    const lat = Number(area.label_location?.latitude);
-    const lon = Number(area.label_location?.longitude);
-    if (!area.name || Number.isNaN(lat) || Number.isNaN(lon)) continue;
-
-    const distance = (lat - latitude) ** 2 + (lon - longitude) ** 2;
+  for (const area of areas) {
+    const distance = (area.latitude - latitude) ** 2 + (area.longitude - longitude) ** 2;
     if (!nearest || distance < nearest.distance) {
-      nearest = { name: area.name, distance };
+      nearest = { area, distance };
     }
   }
 
-  return nearest?.name ?? null;
+  return nearest?.area ?? null;
 }
 
 function nearestRegionName(

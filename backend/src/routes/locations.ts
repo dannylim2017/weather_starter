@@ -8,8 +8,10 @@ import {
   updateWeather,
 } from '../db.js';
 import {
+  isInSingapore,
   SingaporeWeatherClient,
   WeatherProviderError,
+  type ForecastArea,
   type SavedForecast,
   type WeatherSnapshot,
 } from '../weather.js';
@@ -21,6 +23,8 @@ export interface WeatherClient {
     longitude: number,
     previous?: SavedForecast | null
   ): Promise<WeatherSnapshot>;
+  /** The 2-hour-forecast areas and their centre points. */
+  getForecastAreas(): Promise<ForecastArea[]>;
 }
 
 interface LocationsRouterOptions {
@@ -49,7 +53,7 @@ export function createLocationsRouter(options: LocationsRouterOptions = {}): Rou
         response.status(422).json({ detail: 'latitude and longitude are required' });
         return;
       }
-      if (!(1.1 <= latitude && latitude <= 1.5 && 103.6 <= longitude && longitude <= 104.1)) {
+      if (!isInSingapore(latitude, longitude)) {
         response.status(422).json({
           detail: 'Coordinates must be within Singapore (lat 1.1-1.5, lon 103.6-104.1)',
         });

@@ -1,10 +1,35 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useStore } from '../state/store';
-import { PlusIcon } from './icons';
+import { canUseGeolocation, MESSAGES } from '../myLocation';
+import { LocationIcon, PlusIcon } from './icons';
+
+/** Same classes as "Add Location", so every theme restyles it the same way. */
+function UseMyLocationButton() {
+  const { isLocating, addMyLocation } = useStore();
+  const available = canUseGeolocation();
+  const tooltip = available ? undefined : MESSAGES.insecure;
+
+  return (
+    // A disabled button gets no mouse events in some browsers, so the wrapper carries the tooltip too.
+    <span title={tooltip} className="flex shrink-0">
+      <button
+        type="button"
+        onClick={() => void addMyLocation()}
+        disabled={!available || isLocating}
+        title={tooltip}
+        aria-busy={isLocating}
+        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.07] px-3 py-2.5 text-sm font-medium text-white/85 backdrop-blur-xl hover:bg-white/[0.12] whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        <LocationIcon className="h-4 w-4" />
+        <span>{isLocating ? 'Locating…' : 'Use my location'}</span>
+      </button>
+    </span>
+  );
+}
 
 export function AddLocationForm() {
-  const { isAdding, setAdding, create } = useStore();
+  const { isAdding, setAdding, create, notice } = useStore();
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -34,14 +59,24 @@ export function AddLocationForm() {
 
   if (!isAdding) {
     return (
-      <button
-        type="button"
-        onClick={() => setAdding(true)}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.07] px-3 py-2.5 text-sm font-medium text-white/85 backdrop-blur-xl hover:bg-white/[0.12]"
-      >
-        <PlusIcon />
-        <span>Add Location</span>
-      </button>
+      <div className="grid gap-1.5">
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.07] px-3 py-2.5 text-sm font-medium text-white/85 backdrop-blur-xl hover:bg-white/[0.12]"
+          >
+            <PlusIcon />
+            <span>Add Location</span>
+          </button>
+          <UseMyLocationButton />
+        </div>
+        {notice && (
+          <p role="status" className="px-1 text-[11px] text-white/60">
+            {notice}
+          </p>
+        )}
+      </div>
     );
   }
 

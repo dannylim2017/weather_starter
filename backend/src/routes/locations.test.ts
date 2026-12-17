@@ -49,6 +49,9 @@ describe('locations API', () => {
           if (weatherFailure) throw weatherFailure;
           return weather;
         },
+        async getForecastAreas() {
+          return [];
+        },
       },
     });
   });

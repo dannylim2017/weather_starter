@@ -61,6 +61,34 @@ describe('SingaporeWeatherClient.snapshotFromPayload (two-hr-forecast)', () => {
   });
 });
 
+describe('SingaporeWeatherClient.getForecastAreas', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('returns each area name with its centre point, skipping unusable entries', async () => {
+    const withBadEntry = structuredClone(payload) as {
+      data: { area_metadata: Array<{ name?: string; label_location?: object }> };
+    };
+    withBadEntry.data.area_metadata.push({ name: 'Nowhere', label_location: {} });
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(withBadEntry));
+
+    expect(await new SingaporeWeatherClient().getForecastAreas()).toEqual([
+      { name: 'Bishan', latitude: 1.350772, longitude: 103.839 },
+      { name: 'Jurong West', latitude: 1.34039, longitude: 103.7 },
+      { name: 'City', latitude: 1.292, longitude: 103.844 },
+    ]);
+  });
+
+  it('throws a provider error for an error payload or an empty area list', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({ code: 1, errorMsg: 'x' }));
+    await expect(new SingaporeWeatherClient().getForecastAreas()).rejects.toThrow('x');
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({ data: {} }));
+    await expect(new SingaporeWeatherClient().getForecastAreas()).rejects.toThrow(
+      'Forecast response has no areas'
+    );
+  });
+});
+
 describe('SingaporeWeatherClient.fetchAirQuality (psi + pm25)', () => {
   const regionMetadata = [
     { name: 'north', labelLocation: { latitude: 1.41803, longitude: 103.82 } },

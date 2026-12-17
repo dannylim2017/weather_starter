@@ -3,7 +3,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { WeatherProviderError, type SavedForecast, type WeatherSnapshot } from './weather.js';
+import {
+  WeatherProviderError,
+  type ForecastArea,
+  type SavedForecast,
+  type WeatherSnapshot,
+} from './weather.js';
 
 const weather: WeatherSnapshot = {
   condition: 'Light Rain',
@@ -27,6 +32,12 @@ const weather: WeatherSnapshot = {
     { date: '2026-12-17', forecast: 'Showers', temperature_low_c: 24, temperature_high_c: 31 },
   ],
 };
+
+const areas: ForecastArea[] = [
+  { name: 'Ang Mo Kio', latitude: 1.375, longitude: 103.839 },
+  { name: 'Bishan', latitude: 1.350772, longitude: 103.839 },
+  { name: 'Changi', latitude: 1.357, longitude: 103.987 },
+];
 
 interface WeatherCall {
   latitude: number;
@@ -56,6 +67,9 @@ describe('backend API', () => {
           calls.push({ latitude, longitude, previous });
           if (weatherFailure) throw weatherFailure;
           return weather;
+        },
+        async getForecastAreas() {
+          return areas;
         },
       },
     });
@@ -270,6 +284,126 @@ describe('backend API', () => {
       expect(list.body.locations.map((location: { id: number }) => location.id)).toEqual([
         second.body.id,
       ]);
+    });
+  });
+
+  describe('POST /api/areas/nearest', () => {
+    // Each test gets its own app, so its own empty area cache, fake area source and clock.
+    let clock: number;
+    let areaCalls: number;
+    let areaFailure: Error | null;
+    let areasApp: typeof app;
+
+    beforeEach(async () => {
+      clock = Date.parse('2026-12-17T08:00:00Z');
+      areaCalls = 0;
+      areaFailure = null;
+      const { createApp } = await import('./server.js');
+      areasApp = await createApp({
+        serveFrontend: false,
+        enableRequestLogging: false,
+        now: () => clock,
+        weatherClient: {
+          async getCurrentWeather() {
+            return weather;
+          },
+          async getForecastAreas() {
+            areaCalls += 1;
+            if (areaFailure) throw areaFailure;
+            return areas;
+          },
+        },
+      });
+    });
+
+    const nearest = (body: object | undefined) =>
+      request(areasApp).post('/api/areas/nearest').send(body);
+
+    it('returns the nearest area and its centre point, not the position sent', async () => {
+      const response = await nearest({ latitude: 1.3521, longitude: 103.8418 }).expect(200);
+      expect(response.body).toEqual({ name: 'Bishan', latitude: 1.350772, longitude: 103.839 });
+    });
+
+    it('picks a different area for a different position', async () => {
+      const response = await nearest({ latitude: 1.36, longitude: 103.98 }).expect(200);
+      expect(response.body.name).toBe('Changi');
+    });
+
+    it('accepts coordinates sent as numeric strings', async () => {
+      const response = await nearest({ latitude: '1.376', longitude: '103.84' }).expect(200);
+      expect(response.body.name).toBe('Ang Mo Kio');
+    });
+
+    it.each([
+      ['no body', undefined],
+      ['no longitude', { latitude: 1.35 }],
+      ['no latitude', { longitude: 103.85 }],
+      ['non-numeric latitude', { latitude: 'north', longitude: 103.85 }],
+      ['null longitude', { latitude: 1.35, longitude: null }],
+      ['empty latitude', { latitude: '', longitude: 103.85 }],
+    ])('returns 422 for %s', async (_label, body) => {
+      const response = await nearest(body).expect(422);
+      expect(response.body).toEqual({ detail: 'latitude and longitude are required' });
+      expect(areaCalls).toBe(0);
+    });
+
+    it.each([
+      ['latitude below 1.1', { latitude: 1.09, longitude: 103.85 }],
+      ['latitude above 1.5', { latitude: 1.51, longitude: 103.85 }],
+      ['longitude below 103.6', { latitude: 1.35, longitude: 103.59 }],
+      ['longitude above 104.1', { latitude: 1.35, longitude: 104.11 }],
+      ['a position in London', { latitude: 51.5, longitude: -0.12 }],
+    ])('returns 422 outside Singapore: %s', async (_label, body) => {
+      const response = await nearest(body).expect(422);
+      expect(response.body).toEqual({ detail: 'You appear to be outside Singapore' });
+      expect(areaCalls).toBe(0);
+    });
+
+    it('accepts positions on the edges of the Singapore box', async () => {
+      await nearest({ latitude: 1.1, longitude: 103.6 }).expect(200);
+      await nearest({ latitude: 1.5, longitude: 104.1 }).expect(200);
+    });
+
+    it('returns 502 with the provider message when no area list has ever loaded', async () => {
+      areaFailure = new WeatherProviderError('Weather provider rate limit reached (HTTP 429)');
+      const response = await nearest({ latitude: 1.35, longitude: 103.84 }).expect(502);
+      expect(response.body).toEqual({ detail: 'Weather provider rate limit reached (HTTP 429)' });
+    });
+
+    it('returns 500 without details for an unexpected client error', async () => {
+      areaFailure = new TypeError('secret details');
+      const response = await nearest({ latitude: 1.35, longitude: 103.84 }).expect(500);
+      expect(response.body).toEqual({ detail: 'Internal server error' });
+    });
+
+    it('reuses the area list for 24 hours', async () => {
+      await nearest({ latitude: 1.35, longitude: 103.84 }).expect(200);
+      clock += 24 * 60 * 60 * 1000 - 1;
+      await nearest({ latitude: 1.36, longitude: 103.98 }).expect(200);
+      expect(areaCalls).toBe(1);
+    });
+
+    it('fetches the area list again after 24 hours', async () => {
+      await nearest({ latitude: 1.35, longitude: 103.84 }).expect(200);
+      clock += 24 * 60 * 60 * 1000;
+      await nearest({ latitude: 1.35, longitude: 103.84 }).expect(200);
+      expect(areaCalls).toBe(2);
+    });
+
+    it('keeps serving an expired list when the refetch fails', async () => {
+      await nearest({ latitude: 1.35, longitude: 103.84 }).expect(200);
+      clock += 25 * 60 * 60 * 1000;
+      areaFailure = new WeatherProviderError('Unable to reach weather provider');
+
+      const response = await nearest({ latitude: 1.35, longitude: 103.84 }).expect(200);
+      expect(response.body.name).toBe('Bishan');
+      expect(areaCalls).toBe(2);
+    });
+
+    it('does not save a location', async () => {
+      await nearest({ latitude: 1.35, longitude: 103.84 }).expect(200);
+      const list = await request(app).get('/api/locations').expect(200);
+      expect(list.body.locations).toHaveLength(0);
     });
   });
 

@@ -1,15 +1,19 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   listLocations,
   createLocation,
+  findNearestArea,
   refreshLocation,
   deleteLocation,
   logInteraction,
 } from '../api';
+import { addMyLocation as runAddMyLocation, browserPosition } from '../myLocation';
 import type { CreateLocationPayload, Location, ProviderProps, StoreValue } from '../types';
 import { isStale } from '../weatherAge';
 
 type RefreshTrigger = 'manual' | 'auto';
+
+const NOTICE_MS = 5000;
 
 const StoreContext = createContext<StoreValue | null>(null);
 
@@ -20,6 +24,25 @@ export function StoreProvider({ children }: ProviderProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [refreshingId, setRefreshingId] = useState<number | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const [isLocating, setIsLocating] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // The neutral note clears itself after a few seconds, or on the user's next action.
+  const clearNotice = useCallback(() => {
+    if (noticeTimer.current) clearTimeout(noticeTimer.current);
+    noticeTimer.current = null;
+    setNotice(null);
+  }, []);
+  const showNotice = useCallback(
+    (message: string) => {
+      clearNotice();
+      setNotice(message);
+      noticeTimer.current = setTimeout(() => setNotice(null), NOTICE_MS);
+    },
+    [clearNotice]
+  );
+  useEffect(() => clearNotice, [clearNotice]);
 
   // `keepError` stops a successful reload from wiping an error that is still on screen, e.g. one
   // location's failed automatic refresh while later locations are still being refreshed.
@@ -89,6 +112,7 @@ export function StoreProvider({ children }: ProviderProps) {
 
   const create = useCallback(
     async (payload: CreateLocationPayload) => {
+      clearNotice();
       setError(null);
       logInteraction('location_create_submitted', payload);
       try {
@@ -117,13 +141,66 @@ export function StoreProvider({ children }: ProviderProps) {
         throw err;
       }
     },
-    [load]
+    [load, clearNotice]
   );
 
-  const refresh = useCallback((id: number) => runRefresh(id, 'manual'), [runRefresh]);
+  // Activity events carry only the outcome and the area name, never coordinates.
+  const addMyLocation = useCallback(async () => {
+    if (isLocating) return;
+    clearNotice();
+    setError(null);
+    setIsLocating(true);
+    logInteraction('location_locate_clicked');
+    try {
+      const outcome = await runAddMyLocation({
+        getPosition: browserPosition,
+        findNearestArea,
+        savedLocations: locations,
+        addLocation: createLocation,
+      });
+      const area = 'area' in outcome ? outcome.area : null;
+
+      if (outcome.kind === 'added') {
+        await load();
+        setSelectedId(outcome.location.id);
+        setIsAdding(false);
+        if (outcome.location.weather_error) {
+          setError(
+            new Error(
+              `Location added, but weather could not load: ${outcome.location.weather_error}`
+            )
+          );
+        }
+      } else if (outcome.kind === 'already_saved') {
+        let target = outcome.location;
+        if (!target && area) {
+          const next = await load();
+          target =
+            next.find((l) => l.latitude === area.latitude && l.longitude === area.longitude) ??
+            null;
+        }
+        if (target) setSelectedId(target.id);
+        showNotice(outcome.message);
+      } else {
+        setError(new Error(outcome.message));
+      }
+      logInteraction('location_locate_finished', { outcome: outcome.kind, area: area?.name });
+    } finally {
+      setIsLocating(false);
+    }
+  }, [isLocating, locations, load, clearNotice, showNotice]);
+
+  const refresh = useCallback(
+    (id: number) => {
+      clearNotice();
+      return runRefresh(id, 'manual');
+    },
+    [runRefresh, clearNotice]
+  );
 
   const remove = useCallback(
     async (id: number) => {
+      clearNotice();
       setError(null);
       logInteraction('location_delete_clicked', { locationId: id });
       try {
@@ -138,7 +215,7 @@ export function StoreProvider({ children }: ProviderProps) {
         });
       }
     },
-    [load]
+    [load, clearNotice]
   );
 
   const value: StoreValue = {
@@ -149,12 +226,19 @@ export function StoreProvider({ children }: ProviderProps) {
     refreshingId,
     error,
     clearError: () => setError(null),
-    select: setSelectedId,
+    select: (id) => {
+      clearNotice();
+      setSelectedId(id);
+    },
     setAdding: (nextIsAdding) => {
+      clearNotice();
       setIsAdding(nextIsAdding);
       if (nextIsAdding) logInteraction('location_form_opened');
     },
     create,
+    isLocating,
+    notice,
+    addMyLocation,
     refresh,
     remove,
   };

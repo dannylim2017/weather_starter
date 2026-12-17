@@ -43,9 +43,16 @@ export interface Location {
   weather_error?: string;
 }
 
-export interface CreateLocationPayload {
+export interface Coordinates {
   latitude: number;
   longitude: number;
+}
+
+export type CreateLocationPayload = Coordinates;
+
+/** A 2-hour-forecast area and its centre point, from `POST /api/areas/nearest`. */
+export interface NearestArea extends Coordinates {
+  name: string;
 }
 
 export interface StoreValue {
@@ -59,6 +66,11 @@ export interface StoreValue {
   select: (id: number | null) => void;
   setAdding: (isAdding: boolean) => void;
   create: (payload: CreateLocationPayload) => Promise<void>;
+  /** True while "Use my location" is running. */
+  isLocating: boolean;
+  /** A short neutral note (e.g. "Bishan is already in your list"); clears itself. */
+  notice: string | null;
+  addMyLocation: () => Promise<void>;
   refresh: (id: number) => Promise<void>;
   remove: (id: number) => Promise<void>;
 }
