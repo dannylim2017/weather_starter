@@ -25,6 +25,10 @@ docs/dist/
 # agent-browser screenshots
 shots/
 
+# Agent-skill links made by `npx skills` (OpenClaw); the real files are in .agents/skills/.
+# Root only: a bare `skills/` would also ignore .agents/skills/.
+/skills/
+
 # Logs
 backend/logs/
 npm-debug.log*
