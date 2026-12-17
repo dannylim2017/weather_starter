@@ -34,7 +34,7 @@ Tests run serially in forked processes (see `vitest.config.ts`); don't enable fi
 
 - TypeScript everywhere, ES modules. Tailwind utility classes in components; no CSS modules.
 - Windows is a supported dev platform: no POSIX-only env var syntax in npm scripts, and `spawn` needs `shell: true`.
-- Prettier formats everything from one root config, `.prettierrc.json` (the course settings: 100 columns, 2-space indent, single quotes, semicolons, `es5` trailing commas; plus `endOfLine: auto`); run `npm run format` before committing. ESLint lints everything from one root flat config, `eslint.config.js` (JS + typescript-eslint recommended everywhere, React and React Hooks rules for `frontend/src`, `eslint-config-prettier` last); `npm run lint` should be clean. `.husky/pre-commit` is empty, so nothing enforces either automatically.
+- Prettier formats everything from one root config, `.prettierrc.json` (the course settings: 100 columns, 2-space indent, single quotes, semicolons, `es5` trailing commas; plus `endOfLine: auto`); run `npm run format` before committing. ESLint lints everything from one root flat config, `eslint.config.js` (JS + typescript-eslint recommended everywhere, React and React Hooks rules for `frontend/src`, `eslint-config-prettier` last); `npm run lint` should be clean. `.husky/pre-commit` runs `eslint .` and `vitest run` (the same commands as `npm run lint` and `npm test`) and blocks the commit if either fails. They are called directly, not through `npm`, because on Windows the `npm` shim needs `bash` and a Git without bash (this PC's) can't run it; keep the hook in step with those two scripts. Prettier is not checked by the hook.
 - Commit messages use a conventional prefix (`fix:`, `chore:`, `feat:`).
 
 ## Themes (easy to break)
