@@ -1,1 +1,5 @@
-
+# Same commands as `npm run lint` and `npm test`, called directly: on Windows the
+# `npm` shim needs bash, which a minimal Git (no bash) does not have. Husky puts
+# node_modules/.bin on PATH. Keep in step with the scripts in package.json.
+eslint .
+vitest run
