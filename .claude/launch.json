@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 3000
+    },
+    {
+      "name": "direct",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["tsx", "watch", "backend/src/server.ts"],
+      "port": 3000
+    }
+  ]
+}

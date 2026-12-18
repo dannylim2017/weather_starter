@@ -15,6 +15,7 @@ npm run format       # Prettier, whole repo (config: .prettierrc.json)
 npm run lint         # ESLint, whole repo (config: eslint.config.js)
 npm run doctor       # check /health and /api/locations on a running server
 npm run reset        # delete the local SQLite db (backend/weather.db)
+npm run skills:link  # link .agents/skills/* into .claude/skills/ (once per clone)
 npm run db:generate  # after editing backend/src/schema.ts
 npm run db:migrate
 npx tsc --noEmit -p frontend   # type-check the frontend (no npm script for this)
@@ -27,7 +28,8 @@ Tests run serially in forked processes (see `vitest.config.ts`); don't enable fi
 - `backend/src/` — `server.ts` (Express + Vite middleware), `db.ts`, `schema.ts`, `weather.ts` (data.gov.sg client), `routes/locations.ts`
 - `frontend/src/` — `state/store.tsx` (all app state), `api.ts`, `components/`, `index.css`, `theme.ts`, `themes/*.css`
 - `backend/drizzle/` — generated migrations; never hand-edit
-- `scripts/*.mjs` — dev/start/doctor/reset helpers
+- `scripts/*.mjs` — dev/start/doctor/reset/link-skills helpers
+- `.agents/skills/` — project skills (committed); `.claude/launch.json` — preview launch configs (the only committed file under `.claude/`)
 - `docs/reference/` — cached, version-specific library docs from Context7 (see Library docs)
 
 ## Conventions
@@ -51,7 +53,7 @@ Themes do **not** change components. Each `themes/<id>.css` restyles the existin
 
 Use `agent-browser` (Vercel's CLI, installed globally with `npm install -g agent-browser` then `agent-browser install`; not a project dependency) for every browser check: UI changes, theme checks and the "checked in a browser" step of the definition of done. Don't use the Claude desktop app's built-in browser or Claude in Chrome for this. If `agent-browser` is not installed on this machine, say so and ask before using another browser.
 
-- Start the app with `npm run dev`; it is at http://weather-starter.localhost:1355. In the Claude desktop app, the `direct` config in `.claude/launch.json` (no Portless) serves it at http://localhost:3000.
+- Start the app with `npm run dev`; it is at http://weather-starter.localhost:1355. In the Claude desktop app, the `direct` config in `.claude/launch.json` (no Portless; the one file under `.claude/` that is committed) serves it at http://localhost:3000.
 - Use your own session: get a name once with `agent-browser session id --scope worktree --prefix weather` and pass `--session <name>` on every command. The default session is one browser shared with every agent on the machine.
 - Loop: `agent-browser open <url>`, then `agent-browser snapshot -i`, then act on the refs (`click @e3`, `fill @e5 "text"`). Refs go stale when the page changes, so snapshot again after each change.
 - Themes: `agent-browser storage local set weather-theme <id>`, open the page again, then `agent-browser screenshot shots/<id>.png --full`. Theme ids are in `THEMES` in `frontend/src/theme.ts`. `shots/` is gitignored.
@@ -61,11 +63,11 @@ Use `agent-browser` (Vercel's CLI, installed globally with `npm install -g agent
 
 ## Library docs
 
-Before writing or changing code that uses a library API you're not sure of for the installed version, use the `library-docs` skill (`.claude/skills/library-docs/`). It reads `docs/reference/<package>@<version>.md` first and calls Context7 only on a cache miss or after an upgrade, then saves a short summary there. The cache is committed; keep it small (only what was needed), and replace a package's file when the package is upgraded. Context7 is set up per user, not in the repo: `claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp` (no API key; the free tier has low limits). Without its MCP tools, `npx -y ctx7 docs <libraryId> "<question>" --tag <version>` calls the same service.
+Before writing or changing code that uses a library API you're not sure of for the installed version, use the `library-docs` skill (`.agents/skills/library-docs/`, linked into `.claude/skills/` by `npm run skills:link`). It reads `docs/reference/<package>@<version>.md` first and calls Context7 only on a cache miss or after an upgrade, then saves a short summary there. The cache is committed; keep it small (only what was needed), and replace a package's file when the package is upgraded. Context7 is set up per user, not in the repo: `claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp` (no API key; the free tier has low limits). Without its MCP tools, `npx -y ctx7 docs <libraryId> "<question>" --tag <version>` calls the same service.
 
 ## Agent skills
 
-Project skills from `mattpocock/skills` live in `.agents/skills/` (pinned in `skills-lock.json`; `prd-to-plan` was copied by hand) and are linked into `.claude/skills/` by `npx skills`. Restore the links on a new machine with `npx skills install`.
+All project skills live in `.agents/skills/` (committed): the ones from `mattpocock/skills` (pinned in `skills-lock.json`; `prd-to-plan` was copied by hand, so it is not in the lock) and this project's own `library-docs`. Claude Code reads them through links in `.claude/skills/`, which are not committed. On a new clone run `npm run skills:link`, which links every skill in `.agents/skills/`. (`npx skills install` restores only the locked skills, plus the root `skills/` links used by OpenClaw.)
 
 ### Issue tracker
 
@@ -78,6 +80,18 @@ Not used; a skill's triage label becomes a `Status:` line in the file. See `docs
 ### Domain docs
 
 Single-context, no glossary; `docs/DECISIONS.md` plays the role of ADRs. See `docs/agents/domain.md`.
+
+## Setting up another PC
+
+Everything the project needs is in git except the per-user tools below and local data. On a new PC (Windows works; use Node 22+ and Git):
+
+1. `git clone https://github.com/dannylim2017/weather_starter.git`, then `git remote add upstream https://github.com/AISG-AIAP/weather_starter.git` and `git remote set-url --push upstream DISABLED`.
+2. `npm install` (also installs the Husky pre-commit hook), then `npm run skills:link`.
+3. Optional: copy `.env.example` to `.env` (only needed for a `WEATHER_API_KEY`).
+4. Per-user tools, once per PC: `npm install -g agent-browser` then `agent-browser install`; Context7 (`claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp`); the Chrome DevTools plugin (see Browser testing); `uv` for the `sqlite` MCP server in `.mcp.json` (approve it when Claude Code asks).
+5. Check: `npm test`, `npm run lint`, `npm run dev`.
+
+Not carried over, on purpose: `backend/weather.db` (saved locations; a new PC starts empty), `.env`, `.claude/settings.local.json` (per-PC approvals), Claude Code's own memory and chat history (that is why `docs/STATUS.md` and `docs/DECISIONS.md` exist), and `shots/`.
 
 ## Boundaries
 

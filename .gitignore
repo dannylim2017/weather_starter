@@ -39,7 +39,10 @@ pnpm-debug.log*
 # Editors
 .vscode/
 .idea/
-.claude/
+# Claude Code: keep per-PC files (settings.local.json, skill links, worktrees) out, but share
+# the preview launch configs. Skills are committed in .agents/skills/ (`npm run skills:link`).
+.claude/*
+!.claude/launch.json
 .mise.toml
 .mise.local.toml
 *.swp

@@ -10,6 +10,7 @@
     "start": "node scripts/start.mjs",
     "doctor": "node scripts/doctor.mjs",
     "reset": "node scripts/reset.mjs",
+    "skills:link": "node scripts/link-skills.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
