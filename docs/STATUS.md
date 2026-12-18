@@ -52,7 +52,8 @@ The same commit also holds changes the theme work did not make, which were alrea
 
 ## Next
 
-0. Check "Use my location" with real browser geolocation (the agent check used a stub), including the "no position" and timeout messages.1. Review the weather/API changes that were committed with the themes (`DELETE /api/locations/:id`, `weather_error` on create). They were not made in the theme work and have not been reviewed beyond a read-through and tests.
+0. Check "Use my location" with real browser geolocation (the agent check used a stub), including the "no position" and timeout messages.
+1. Review the weather/API changes that were committed with the themes (`DELETE /api/locations/:id`, `weather_error` on create). They were not made in the theme work and have not been reviewed beyond a read-through and tests.
 2. Add a unit test for `skyFor` in `adaptiveSky.ts`, and decide whether to build more theme ideas.
 3. Optionally add `prettier --check` to the pre-commit hook (lint and tests are already in it since 2026-12-17).
 
