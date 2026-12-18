@@ -9,8 +9,8 @@
     },
     {
       "name": "direct",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["tsx", "watch", "backend/src/server.ts"],
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["--watch", "--import", "tsx", "backend/src/server.ts"],
       "port": 3000
     }
   ]
