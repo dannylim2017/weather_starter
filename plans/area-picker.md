@@ -30,7 +30,7 @@ Durable decisions that apply across all phases:
 
 The thinnest end-to-end path. The backend serves the forecast area list at `GET /api/areas` from the same cache `/api/areas/nearest` uses. Opening "Add Location" shows the form headed "New area" with the full, unfiltered list of areas in place of the latitude and longitude inputs (the "Add" button goes; "Cancel" stays). Clicking an area adds its centre point through the existing create flow: the form closes, the new location is selected and named after the area, the map refits, and the "weather could not load" message appears if that happens, exactly as before.
 
-**Status:** done 2026-12-19 on `feat/area-picker` (not committed yet).
+**Status:** done 2026-12-19 on `feat/area-picker` (`f806276`).
 
 ### Acceptance criteria
 
