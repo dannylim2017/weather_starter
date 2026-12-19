@@ -67,6 +67,26 @@ export function createAreasRouter(options: AreasRouterOptions): Router {
   const router: Router = createRouter();
   const cache = new AreaCache(options.weatherClient, options.now ?? Date.now);
 
+  // The area picker's list; the same cached list the nearest-area lookup uses.
+  router.get('/areas', async (_request, response, next) => {
+    try {
+      const areas = await cache.get();
+      response.json(
+        areas.map((area) => ({
+          name: area.name,
+          latitude: area.latitude,
+          longitude: area.longitude,
+        }))
+      );
+    } catch (error) {
+      if (error instanceof WeatherProviderError) {
+        response.status(502).json({ detail: error.message });
+        return;
+      }
+      next(error);
+    }
+  });
+
   // POST with a body, not GET with a query string: the request logger writes full URLs to the
   // app log, and the user's exact position must not end up there.
   router.post('/areas/nearest', async (request, response, next) => {

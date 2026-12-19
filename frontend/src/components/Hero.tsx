@@ -37,7 +37,7 @@ export function Hero() {
           <div className="text-center">
             <p className="text-2xl font-light text-white/85">Select a location</p>
             <p className="mt-2 text-sm text-white/60">
-              Add a Singapore coordinate from the sidebar to see its weather.
+              Add a Singapore area from the sidebar to see its weather.
             </p>
             {errorBanner && <div className="mx-auto mt-6 max-w-md text-left">{errorBanner}</div>}
           </div>

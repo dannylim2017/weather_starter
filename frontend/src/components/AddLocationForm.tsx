@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { FormEvent } from 'react';
 import { useStore } from '../state/store';
+import type { ForecastArea } from '../types';
 import { canUseGeolocation, MESSAGES } from '../myLocation';
 import { LocationIcon, PlusIcon } from './icons';
 
@@ -29,33 +29,36 @@ function UseMyLocationButton() {
 }
 
 export function AddLocationForm() {
-  const { isAdding, setAdding, create, notice } = useStore();
-  const [latitude, setLatitude] = useState('');
-  const [longitude, setLongitude] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const { isAdding, setAdding, create, notice, areas, areasError } = useStore();
+  // The area being added, while its request runs.
+  const [adding, setAddingArea] = useState<ForecastArea | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const cancel = () => {
-    setLatitude('');
-    setLongitude('');
     setSubmitError(null);
     setAdding(false);
   };
 
-  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setSubmitting(true);
+  // Saves the area's centre point through the unchanged create-location API.
+  const pick = async (area: ForecastArea) => {
+    if (adding) return;
+    setAddingArea(area);
     setSubmitError(null);
     try {
-      await create({ latitude: Number(latitude), longitude: Number(longitude) });
-      setLatitude('');
-      setLongitude('');
+      await create({ latitude: area.latitude, longitude: area.longitude });
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Could not add location');
     } finally {
-      setSubmitting(false);
+      setAddingArea(null);
     }
   };
+
+  const loadError =
+    areasError === null || areasError === undefined
+      ? null
+      : areasError instanceof Error
+        ? areasError.message
+        : 'Could not load the area list';
 
   if (!isAdding) {
     return (
@@ -81,40 +84,39 @@ export function AddLocationForm() {
   }
 
   return (
-    <form
-      onSubmit={onSubmit}
-      className="grid gap-2.5 rounded-2xl border border-white/15 bg-white/[0.1] p-3 backdrop-blur-xl"
-    >
+    <div className="grid gap-2.5 rounded-2xl border border-white/15 bg-white/[0.1] p-3 backdrop-blur-xl">
       <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
-        New coordinate
+        New area
       </p>
-      <div className="grid grid-cols-2 gap-2">
-        <label className="grid min-w-0 gap-1">
-          <span className="text-[11px] text-white/60">Latitude</span>
-          <input
-            type="number"
-            step="any"
-            value={latitude}
-            onChange={(e) => setLatitude(e.target.value)}
-            placeholder="1.3508"
-            required
-            className="min-w-0 rounded-md border border-white/15 bg-white/10 px-2 py-1.5 text-sm text-white placeholder:text-white/40"
-          />
-        </label>
-        <label className="grid min-w-0 gap-1">
-          <span className="text-[11px] text-white/60">Longitude</span>
-          <input
-            type="number"
-            step="any"
-            value={longitude}
-            onChange={(e) => setLongitude(e.target.value)}
-            placeholder="103.8390"
-            required
-            className="min-w-0 rounded-md border border-white/15 bg-white/10 px-2 py-1.5 text-sm text-white placeholder:text-white/40"
-          />
-        </label>
-      </div>
-      <div className="flex items-center justify-end gap-2">
+      {loadError ? (
+        <p className="rounded-md border border-red-300/30 bg-red-500/15 px-2.5 py-1.5 text-xs text-red-100">
+          {loadError}
+        </p>
+      ) : !areas ? (
+        <p className="px-1 text-xs text-white/60">Loading areas…</p>
+      ) : (
+        <ul
+          aria-label="Areas"
+          className="max-h-64 overflow-y-auto rounded-md border border-white/15 bg-white/10 py-1"
+        >
+          {areas.map((area) => (
+            <li key={area.name}>
+              <button
+                type="button"
+                onClick={() => void pick(area)}
+                disabled={adding !== null}
+                className="w-full px-2.5 py-1.5 text-left text-sm text-white/85 hover:bg-white/[0.12] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {area.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex items-center justify-between gap-2">
+        <p role="status" className="px-1 text-xs text-white/60">
+          {adding ? `Adding ${adding.name}…` : ''}
+        </p>
         <button
           type="button"
           onClick={cancel}
@@ -122,19 +124,12 @@ export function AddLocationForm() {
         >
           Cancel
         </button>
-        <button
-          type="submit"
-          disabled={submitting}
-          className="rounded-md bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {submitting ? 'Adding…' : 'Add'}
-        </button>
       </div>
       {submitError && (
         <p className="rounded-md border border-red-300/30 bg-red-500/15 px-2.5 py-1.5 text-xs text-red-100">
           {submitError}
         </p>
       )}
-    </form>
+    </div>
   );
 }
