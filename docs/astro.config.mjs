@@ -4,9 +4,14 @@
 // The pages, image and sidebar below are Starlight's starter template, to be replaced.
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import mermaid from 'astro-mermaid';
 
 export default defineConfig({
   integrations: [
+    // Renders ```mermaid fenced code blocks as diagrams (in the browser). It must come before
+    // Starlight, so its plugin sees the blocks before Starlight's code highlighting does.
+    // autoTheme (on by default) follows Starlight's light/dark switch via data-theme on <html>.
+    mermaid(),
     starlight({
       title: 'Weather Starter Docs',
       social: [
