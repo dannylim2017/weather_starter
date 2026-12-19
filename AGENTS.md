@@ -88,7 +88,7 @@ Everything the project needs is in git except the per-user tools below and local
 1. `git clone https://github.com/dannylim2017/weather_starter.git`, then `git remote add upstream https://github.com/AISG-AIAP/weather_starter.git` and `git remote set-url --push upstream DISABLED`.
 2. `npm install` (also installs the Husky pre-commit hook), then `npm run skills:link`.
 3. Optional: copy `.env.example` to `.env` (only needed for a `WEATHER_API_KEY`).
-4. Per-user tools, once per PC: `npm install -g agent-browser` then `agent-browser install`; Context7 (`claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp`); the Chrome DevTools plugin (see Browser testing); `uv` for the `sqlite` MCP server in `.mcp.json` (approve it when Claude Code asks).
+4. Per-user tools, once per PC: `npm install -g agent-browser` then `agent-browser install`; Context7 (`claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp`); optionally DeepWiki, for questions about public GitHub repos (`claude mcp add --scope user --transport http deepwiki https://mcp.deepwiki.com/mcp`, no API key; its answers are generated summaries, so read the source for exact behaviour); the Chrome DevTools plugin (see Browser testing); `uv` for the `sqlite` MCP server in `.mcp.json` (approve it when Claude Code asks).
 5. Check: `npm test`, `npm run lint`, `npm run dev`.
 
 Not carried over, on purpose: `backend/weather.db` (saved locations; a new PC starts empty), `.env`, `.claude/settings.local.json` (per-PC approvals), Claude Code's own memory and chat history (that is why `docs/STATUS.md` and `docs/DECISIONS.md` exist), and `shots/`.
