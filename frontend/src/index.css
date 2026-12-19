@@ -8,6 +8,18 @@ body,
   height: 100%;
 }
 
+/* Below sm the whole page scrolls (see Layout.tsx). Let the page grow with its content, so
+   browsers that ignore `background-attachment: fixed` (iOS Safari) still paint the background
+   all the way down. */
+@media (max-width: 639.98px) {
+  html,
+  body,
+  #root {
+    height: auto;
+    min-height: 100%;
+  }
+}
+
 :root,
 :root[data-theme='apple'] {
   color-scheme: dark;

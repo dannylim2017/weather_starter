@@ -59,7 +59,7 @@ export function Hero() {
   const low = formatTemperature(selected.weather?.forecast_low_c);
 
   return (
-    <main className="flex-1 overflow-y-auto">
+    <main className="min-w-0 flex-1 sm:overflow-y-auto">
       <div className="mx-auto flex max-w-5xl flex-col gap-3 p-6 lg:p-8">
         {/* Below lg the fixed Theme selector (top right) can sit over the centred header, so start
             it lower; up to 60px tall in High Contrast. */}

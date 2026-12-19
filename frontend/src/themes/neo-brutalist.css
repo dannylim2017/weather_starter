@@ -89,6 +89,14 @@
   border-right: 4px solid var(--nb-ink);
 }
 
+/* Below sm the sidebar is stacked on top of the weather (see Layout.tsx): rule it off below. */
+@media (max-width: 639.98px) {
+  [data-theme='neo-brutalist'] aside[class] {
+    border-right: 0;
+    border-bottom: 4px solid var(--nb-ink);
+  }
+}
+
 [data-theme='neo-brutalist'] [class*='uppercase'] {
   font-weight: 700;
   color: var(--nb-ink);

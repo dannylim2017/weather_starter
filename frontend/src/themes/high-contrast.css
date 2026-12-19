@@ -70,6 +70,14 @@
   border-right: 3px solid var(--hc-ink);
 }
 
+/* Below sm the sidebar is stacked on top of the weather (see Layout.tsx): rule it off below. */
+@media (max-width: 639.98px) {
+  [data-theme='high-contrast'] aside[class] {
+    border-right: 0;
+    border-bottom: 3px solid var(--hc-ink);
+  }
+}
+
 [data-theme='high-contrast'] input::placeholder {
   color: #333;
   opacity: 1;

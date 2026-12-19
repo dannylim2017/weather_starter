@@ -19,7 +19,9 @@ export function Sidebar() {
   }, [locations, query]);
 
   return (
-    <aside className="flex w-[22rem] shrink-0 flex-col gap-3 border-r border-white/5 bg-black/20 p-4 backdrop-blur-2xl">
+    // Below sm: full width on top, starting under the fixed Theme selector (top right), with a
+    // bottom border instead of the right one.
+    <aside className="flex w-full shrink-0 flex-col gap-3 border-b border-white/5 bg-black/20 p-4 pt-16 backdrop-blur-2xl sm:w-[22rem] sm:border-b-0 sm:border-r sm:pt-4">
       <div className="relative">
         <SearchIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" />
         <input
@@ -33,7 +35,8 @@ export function Sidebar() {
 
       <AddLocationForm />
 
-      <div className="flex flex-col gap-2 overflow-y-auto pr-1">
+      {/* Capped below sm, so a long list doesn't push the weather far down the page. */}
+      <div className="flex max-h-[45vh] flex-col gap-2 overflow-y-auto pr-1 sm:max-h-none">
         {isLoading && locations.length === 0 ? (
           <p className="rounded-2xl border border-white/10 bg-white/[0.06] p-4 text-sm text-white/70">
             Loading locations…
