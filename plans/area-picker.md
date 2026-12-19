@@ -51,10 +51,12 @@ The thinnest end-to-end path. The backend serves the forecast area list at `GET 
 
 Turn the list into a searchable one. The form's input is labelled "Area" with the placeholder "Search areas…" and gets focus when the form opens. Typing filters the areas by a case-insensitive substring of the name, always in alphabetical order; an empty box shows every area. When nothing matches, a single non-selectable row reads "No areas match '<text>'". The list has a maximum height of about 6 to 8 rows and scrolls. The filtering lives in the new pure picker module.
 
+**Status:** done 2026-12-19 on `feat/area-picker`. Also done early from Phase 5: the search box is disabled with the placeholder "Loading areas…" until the list arrives.
+
 ### Acceptance criteria
 
-- [ ] Unit tests (node): case-insensitive match, match anywhere in the name ("west" finds Jurong West), alphabetical order, empty text returns all, no match returns an empty list.
-- [ ] In the browser: the input is focused on open, typing "tamp" leaves Tampines, nonsense text shows the "No areas match" row, and the list scrolls instead of growing.
+- [x] Unit tests (node): case-insensitive match, match anywhere in the name ("west" finds Jurong West), alphabetical order, empty text returns all, no match returns an empty list.
+- [x] In the browser: the input is focused on open, typing "tamp" leaves Tampines, nonsense text shows the "No areas match" row, and the list scrolls instead of growing.
 
 ---
 
