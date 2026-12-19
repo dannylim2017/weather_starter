@@ -79,6 +79,12 @@
   color: #b08968;
 }
 
+/* Typed text: an input's `placeholder:text-white/…` class also matches the faint
+   `text-white/…` rules above, which made typed text as faint as the placeholder. */
+[data-theme='pastel-soft'] input[class*='text-white'] {
+  color: var(--ps-ink);
+}
+
 [data-theme='pastel-soft'] input::placeholder {
   color: var(--ps-faint);
 }

@@ -5,7 +5,9 @@ export function ThemeSelector() {
   const { theme, setTheme } = useTheme();
   useAdaptiveSky(theme === 'adaptive');
   return (
-    <label className="fixed right-4 top-4 z-[1000] flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-3 py-1.5 text-xs font-medium text-white/85 backdrop-blur-xl">
+    // Below sm the whole page scrolls (see Layout.tsx), so the selector scrolls away with it
+    // instead of floating over the cards.
+    <label className="absolute right-4 top-4 z-[1000] flex items-center sm:fixed gap-2 rounded-full border border-white/15 bg-white/[0.08] px-3 py-1.5 text-xs font-medium text-white/85 backdrop-blur-xl">
       <span>Theme</span>
       <select
         value={theme}

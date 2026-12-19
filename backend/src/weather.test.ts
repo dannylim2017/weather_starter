@@ -87,6 +87,53 @@ describe('SingaporeWeatherClient.getForecastAreas', () => {
       'Forecast response has no areas'
     );
   });
+
+  /** The 2-hour forecast answers with `payload`; every other source fails. Counts forecast calls. */
+  function forecastOnly(forecast: object = payload) {
+    const calls = { forecast: 0 };
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      if (String(input).includes('two-hr-forecast')) {
+        calls.forecast += 1;
+        return Response.json(forecast);
+      }
+      return new Response('down', { status: 500 });
+    });
+    return calls;
+  }
+
+  it('reuses the area list from the 2-hour forecast a refresh already fetched', async () => {
+    const calls = forecastOnly();
+    const client = new SingaporeWeatherClient();
+    await client.getCurrentWeather(1.35, 103.84);
+
+    const areas = await client.getForecastAreas();
+    expect(areas.map((a) => a.name)).toEqual(['Bishan', 'Jurong West', 'City']);
+    expect(calls.forecast).toBe(1);
+  });
+
+  it('fetches the list again once the remembered one is 24 hours old', async () => {
+    const calls = forecastOnly();
+    let clock = Date.parse('2026-12-19T08:00:00Z');
+    const client = new SingaporeWeatherClient({ now: () => clock });
+    await client.getCurrentWeather(1.35, 103.84);
+
+    clock += 24 * 60 * 60 * 1000 - 1;
+    await client.getForecastAreas();
+    expect(calls.forecast).toBe(1);
+
+    clock += 1;
+    await client.getForecastAreas();
+    expect(calls.forecast).toBe(2);
+  });
+
+  it('does not remember an error payload as an area list', async () => {
+    const calls = forecastOnly({ code: 1, errorMsg: 'x' });
+    const client = new SingaporeWeatherClient();
+    await client.getCurrentWeather(1.35, 103.84).catch(() => undefined);
+
+    await expect(client.getForecastAreas()).rejects.toThrow('x');
+    expect(calls.forecast).toBe(2);
+  });
 });
 
 describe('SingaporeWeatherClient.fetchAirQuality (psi + pm25)', () => {

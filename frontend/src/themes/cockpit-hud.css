@@ -21,6 +21,12 @@
   color: var(--ck-dim);
 }
 
+/* Typed text: an input's `placeholder:text-white/…` class also matches the faint
+   `text-white/…` rule above, which made typed text as faint as the soft text. */
+[data-theme='cockpit-hud'] input[class*='text-white'] {
+  color: #fff;
+}
+
 [data-theme='cockpit-hud'] h1 {
   color: var(--ck-white);
   font-weight: 400;

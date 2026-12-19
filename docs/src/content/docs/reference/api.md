@@ -15,6 +15,7 @@ All endpoints are on the app's own origin: `http://weather-starter.localhost:135
 | `GET`    | `/api/locations/:id`         | Get one location                          |
 | `DELETE` | `/api/locations/:id`         | Delete a location                         |
 | `POST`   | `/api/locations/:id/refresh` | Fetch fresh weather for a location        |
+| `GET`    | `/api/areas`                 | List the 2-hour forecast areas            |
 | `POST`   | `/api/areas/nearest`         | Nearest forecast area to a position       |
 | `POST`   | `/api/logs`                  | Record a frontend event in the server log |
 
@@ -124,9 +125,25 @@ curl -s -X POST http://weather-starter.localhost:1355/api/locations/1/refresh
 
 Without an API key a refresh can take about 11 seconds because of rate-limit retries.
 
+## `GET /api/areas`
+
+Every 2-hour forecast area with its centre point, as the area picker shows them. Served from the shared 24-hour area cache, so it usually costs no call to data.gov.sg.
+
+```json
+[
+  { "name": "Ang Mo Kio", "latitude": 1.375, "longitude": 103.839 },
+  { "name": "Bishan", "latitude": 1.350772, "longitude": 103.839 }
+]
+```
+
+| Status | When                                                                                                                              |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `200`  | The list, in data.gov.sg's order (the picker sorts it).                                                                           |
+| `502`  | The list has never loaded and data.gov.sg failed. A rate limit gives `data.gov.sg is busy right now. Try again in a few seconds.` |
+
 ## `POST /api/areas/nearest`
 
-Maps a position to the nearest 2-hour forecast area. Saves nothing. Used by "Use my location".
+Maps a position to the nearest 2-hour forecast area. Saves nothing. Used by "Use my location". It shares the area list with `GET /api/areas`.
 
 ```jsonc
 // request
@@ -135,12 +152,12 @@ Maps a position to the nearest 2-hour forecast area. Saves nothing. Used by "Use
 { "name": "Bishan", "latitude": 1.350772, "longitude": 103.839 }
 ```
 
-| Status | When                                                                                     |
-| ------ | ---------------------------------------------------------------------------------------- |
-| `200`  | The nearest area's name and centre point.                                                |
-| `422`  | A coordinate is missing, empty or not a number: `latitude and longitude are required`.   |
-| `422`  | Outside latitude 1.1–1.5 or longitude 103.6–104.1: `You appear to be outside Singapore`. |
-| `502`  | The area list has never loaded and data.gov.sg can't be reached.                         |
+| Status | When                                                                                       |
+| ------ | ------------------------------------------------------------------------------------------ |
+| `200`  | The nearest area's name and centre point.                                                  |
+| `422`  | A coordinate is missing, empty or not a number: `latitude and longitude are required`.     |
+| `422`  | Outside latitude 1.1–1.5 or longitude 103.6–104.1: `You appear to be outside Singapore`.   |
+| `502`  | The area list has never loaded and data.gov.sg failed (same messages as `GET /api/areas`). |
 
 Unlike `POST /api/locations`, `null` and `""` count as missing here. The area list is cached for 24 hours; see [The forecast area cache](/architecture/backend/#the-forecast-area-cache). The endpoint is a `POST` so the position stays out of the request log, which records URLs.
 
@@ -158,11 +175,12 @@ Records a frontend interaction in the server log. The frontend sends these fire-
 
 Events the frontend sends:
 
-| Event                                                                     | When                                           |
-| ------------------------------------------------------------------------- | ---------------------------------------------- |
-| `location_form_opened`                                                    | **Add Location** opened                        |
-| `location_create_submitted`, `location_created`, `location_create_failed` | Adding by coordinates                          |
-| `location_locate_clicked`, `location_locate_finished`                     | "Use my location" (outcome and area name only) |
-| `location_refresh_clicked`, `location_auto_refresh_started`               | A manual or page-load refresh starts           |
-| `location_refreshed`, `location_refresh_failed`                           | A refresh ends                                 |
-| `location_delete_clicked`, `location_deleted`, `location_delete_failed`   | Deleting                                       |
+| Event                                                                     | When                                                                   |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `location_form_opened`                                                    | **Add Location** opened                                                |
+| `location_create_submitted`, `location_created`, `location_create_failed` | Adding an area from the picker (with `source: 'picker'` and `area`)    |
+| `location_picker_existing`                                                | An area already in the list was chosen (`area`, `locationId`, `match`) |
+| `location_locate_clicked`, `location_locate_finished`                     | "Use my location" (outcome and area name only)                         |
+| `location_refresh_clicked`, `location_auto_refresh_started`               | A manual or page-load refresh starts                                   |
+| `location_refreshed`, `location_refresh_failed`                           | A refresh ends                                                         |
+| `location_delete_clicked`, `location_deleted`, `location_delete_failed`   | Deleting                                                               |

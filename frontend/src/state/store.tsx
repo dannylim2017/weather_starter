@@ -1,14 +1,21 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   listLocations,
+  listAreas,
   createLocation,
   findNearestArea,
   refreshLocation,
   deleteLocation,
   logInteraction,
+  ApiError,
 } from '../api';
-import { addMyLocation as runAddMyLocation, browserPosition } from '../myLocation';
-import type { CreateLocationPayload, Location, ProviderProps, StoreValue } from '../types';
+import { pickOutcome } from '../areaPicker';
+import {
+  addMyLocation as runAddMyLocation,
+  alreadySavedMessage,
+  browserPosition,
+} from '../myLocation';
+import type { ForecastArea, Location, ProviderProps, StoreValue } from '../types';
 import { isStale } from '../weatherAge';
 
 type RefreshTrigger = 'manual' | 'auto';
@@ -27,6 +34,21 @@ export function StoreProvider({ children }: ProviderProps) {
   const [isLocating, setIsLocating] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [areas, setAreas] = useState<ForecastArea[] | null>(null);
+  const [areasError, setAreasError] = useState<unknown>(null);
+  const areasRequest = useRef<Promise<void> | null>(null);
+
+  // Fetched on the first open of the add form and kept for the page session, so people who never
+  // open the form spend nothing on it, and reopening it is instant.
+  const loadAreas = useCallback(() => {
+    if (areas || areasRequest.current) return;
+    setAreasError(null);
+    areasRequest.current = listAreas()
+      .then(setAreas, setAreasError)
+      .finally(() => {
+        areasRequest.current = null;
+      });
+  }, [areas]);
 
   // The neutral note clears itself after a few seconds, or on the user's next action.
   const clearNotice = useCallback(() => {
@@ -110,11 +132,38 @@ export function StoreProvider({ children }: ProviderProps) {
     return locations.some((l) => l.id === selectedId) ? selectedId : locations[0].id;
   })();
 
-  const create = useCallback(
-    async (payload: CreateLocationPayload) => {
+  // Selects the location that already stands for an area, closes the form and says so.
+  // `match` says how it was found: by area name, or by a 409 on add (a location at that point).
+  const showExisting = useCallback(
+    (location: Location | null, area: ForecastArea, match: 'name' | 'conflict') => {
+      if (location) setSelectedId(location.id);
+      setIsAdding(false);
+      showNotice(alreadySavedMessage(area.name));
+      logInteraction('location_picker_existing', {
+        area: area.name,
+        locationId: location?.id,
+        match,
+      });
+    },
+    [showNotice]
+  );
+
+  // Picking an area from the add form: a saved area (matched by name) is selected, any other is
+  // added at its centre point through the unchanged create-location API.
+  const pickArea = useCallback(
+    async (area: ForecastArea) => {
       clearNotice();
       setError(null);
-      logInteraction('location_create_submitted', payload);
+      const outcome = pickOutcome(area, locations);
+      if (outcome.kind === 'already_saved') {
+        showExisting(outcome.location, area, 'name');
+        return;
+      }
+
+      const payload = { latitude: area.latitude, longitude: area.longitude };
+      // The coordinates are the area's centre, not anyone's position, so they can be logged.
+      const source = { source: 'picker', area: area.name };
+      logInteraction('location_create_submitted', { ...payload, ...source });
       try {
         const created = await createLocation(payload);
         const next = await load();
@@ -130,18 +179,30 @@ export function StoreProvider({ children }: ProviderProps) {
           locationId: targetId,
           latitude: created.latitude,
           longitude: created.longitude,
+          ...source,
         });
       } catch (err) {
-        setError(err);
         logInteraction('location_create_failed', {
           latitude: payload.latitude,
           longitude: payload.longitude,
+          ...source,
           error: err instanceof Error ? err.message : 'Unknown error',
         });
+        // 409: a location already sits at this exact point (e.g. one whose area name is empty),
+        // so treat it as already saved, as "Use my location" does (docs/DECISIONS.md #12).
+        if (err instanceof ApiError && err.status === 409) {
+          const next = await load();
+          const existing =
+            next.find((l) => l.latitude === area.latitude && l.longitude === area.longitude) ??
+            null;
+          showExisting(existing, area, 'conflict');
+          return;
+        }
+        setError(err);
         throw err;
       }
     },
-    [load, clearNotice]
+    [locations, load, clearNotice, showExisting]
   );
 
   // Activity events carry only the outcome and the area name, never coordinates.
@@ -233,9 +294,15 @@ export function StoreProvider({ children }: ProviderProps) {
     setAdding: (nextIsAdding) => {
       clearNotice();
       setIsAdding(nextIsAdding);
-      if (nextIsAdding) logInteraction('location_form_opened');
+      if (nextIsAdding) {
+        loadAreas();
+        logInteraction('location_form_opened');
+      }
     },
-    create,
+    pickArea,
+    areas,
+    areasError,
+    loadAreas,
     isLocating,
     notice,
     addMyLocation,

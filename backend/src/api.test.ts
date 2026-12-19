@@ -287,7 +287,7 @@ describe('backend API', () => {
     });
   });
 
-  describe('POST /api/areas/nearest', () => {
+  describe('area routes: GET /api/areas and POST /api/areas/nearest', () => {
     // Each test gets its own app, so its own empty area cache, fake area source and clock.
     let clock: number;
     let areaCalls: number;
@@ -318,6 +318,58 @@ describe('backend API', () => {
 
     const nearest = (body: object | undefined) =>
       request(areasApp).post('/api/areas/nearest').send(body);
+    const listAreas = () => request(areasApp).get('/api/areas');
+
+    it('GET /api/areas lists every area with its name and centre point', async () => {
+      const response = await listAreas().expect(200);
+      expect(response.body).toEqual(areas);
+    });
+
+    it('GET /api/areas and the nearest-area lookup share one cached list', async () => {
+      await listAreas().expect(200);
+      await nearest({ latitude: 1.35, longitude: 103.84 }).expect(200);
+      await listAreas().expect(200);
+      expect(areaCalls).toBe(1);
+    });
+
+    it('GET /api/areas reuses the list for 24 hours, then fetches it again', async () => {
+      await listAreas().expect(200);
+      clock += 24 * 60 * 60 * 1000 - 1;
+      await listAreas().expect(200);
+      expect(areaCalls).toBe(1);
+      clock += 1;
+      await listAreas().expect(200);
+      expect(areaCalls).toBe(2);
+    });
+
+    it('GET /api/areas keeps serving an expired list when the refetch fails', async () => {
+      await listAreas().expect(200);
+      clock += 25 * 60 * 60 * 1000;
+      areaFailure = new WeatherProviderError('Unable to reach weather provider');
+      const response = await listAreas().expect(200);
+      expect(response.body).toEqual(areas);
+      expect(areaCalls).toBe(2);
+    });
+
+    it('GET /api/areas returns 502 with the provider message when no list has ever loaded', async () => {
+      areaFailure = new WeatherProviderError('Unable to reach weather provider');
+      const response = await listAreas().expect(502);
+      expect(response.body).toEqual({ detail: 'Unable to reach weather provider' });
+    });
+
+    it('GET /api/areas says data.gov.sg is busy when it is rate-limited', async () => {
+      areaFailure = new WeatherProviderError('Weather provider rate limit reached (HTTP 429)');
+      const response = await listAreas().expect(502);
+      expect(response.body).toEqual({
+        detail: 'data.gov.sg is busy right now. Try again in a few seconds.',
+      });
+    });
+
+    it('GET /api/areas returns 500 without details for an unexpected client error', async () => {
+      areaFailure = new TypeError('secret details');
+      const response = await listAreas().expect(500);
+      expect(response.body).toEqual({ detail: 'Internal server error' });
+    });
 
     it('returns the nearest area and its centre point, not the position sent', async () => {
       const response = await nearest({ latitude: 1.3521, longitude: 103.8418 }).expect(200);
@@ -365,9 +417,17 @@ describe('backend API', () => {
     });
 
     it('returns 502 with the provider message when no area list has ever loaded', async () => {
+      areaFailure = new WeatherProviderError('Unable to reach weather provider');
+      const response = await nearest({ latitude: 1.35, longitude: 103.84 }).expect(502);
+      expect(response.body).toEqual({ detail: 'Unable to reach weather provider' });
+    });
+
+    it('says data.gov.sg is busy when the area list is rate-limited', async () => {
       areaFailure = new WeatherProviderError('Weather provider rate limit reached (HTTP 429)');
       const response = await nearest({ latitude: 1.35, longitude: 103.84 }).expect(502);
-      expect(response.body).toEqual({ detail: 'Weather provider rate limit reached (HTTP 429)' });
+      expect(response.body).toEqual({
+        detail: 'data.gov.sg is busy right now. Try again in a few seconds.',
+      });
     });
 
     it('returns 500 without details for an unexpected client error', async () => {

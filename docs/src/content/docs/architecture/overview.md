@@ -63,7 +63,7 @@ flowchart TB
     Layout --> ThemeSel["ThemeSelector"]
     Sidebar -.->|useStore| Store
     Hero -.->|useStore| Store
-    Store --> MyLoc["myLocation.ts"]
+    Store --> MyLoc["myLocation.ts,<br/>areaPicker.ts"]
     Store --> Api["api.ts"]
   end
 

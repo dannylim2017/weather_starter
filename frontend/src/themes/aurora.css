@@ -52,6 +52,13 @@
   color: rgba(214, 238, 236, 0.7);
 }
 
+/* Typed text: an input's `placeholder:text-white/…` class also matches the faint
+   `text-white/…` rule above, which made typed text as faint as the soft text. The extra `placeholder:` match
+   outranks that rule's `:not(…)`. */
+[data-theme='aurora'] input[class*='text-white'][class*='placeholder:'] {
+  color: #fff;
+}
+
 [data-theme='aurora'] [class*='uppercase'] {
   color: var(--au-teal);
 }

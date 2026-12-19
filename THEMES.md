@@ -77,7 +77,7 @@ These are the decisions and trade-offs worked out while building the themes.
 
 This is the one theme that changes size and layout, not just colour. It enlarges the body text, sets `min-height: 44px` on buttons and inputs, and uses a thick blue outline with a yellow halo for focus.
 
-- **Narrow screens.** At a narrow pane width (about 535px) the large type looks cramped. At 1280px wide it is fine.
+- **Narrow screens.** At a narrow pane width (about 535px) the large type looked cramped beside the sidebar. Since 2026-12-19 the sidebar stacks above the weather below 640px (`docs/DECISIONS.md` #15); checked at 375px wide, where it reads well. At 1280px wide it is fine.
 - **Not verified.** It has not been run through a contrast checker or a screen reader, so the "WCAG AAA" goal is unconfirmed.
 
 ### Adaptive Weather

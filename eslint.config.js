@@ -55,6 +55,7 @@ export default defineConfig(
     files: [
       'backend/**/*.ts',
       'scripts/**/*.mjs',
+      '.agents/skills/*/scripts/**/*.mjs',
       '*.{js,ts}',
       'frontend/*.{js,ts}',
       'docs/*.{js,mjs,ts}',

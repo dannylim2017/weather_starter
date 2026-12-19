@@ -7,17 +7,28 @@ sidebar:
 
 The screen has two parts: a **sidebar** with your saved locations, and the **weather view** for the location you selected. A **Theme** menu sits in the top-right corner.
 
+On a narrow screen (under 640 pixels wide, such as a phone), the sidebar sits on top at full width and the weather view follows below it; scroll down to see the weather.
+
 ## Add a location
 
 There are two ways to add a location, both at the top of the sidebar.
 
-### By coordinates
+### Pick an area
 
-1. Select **Add Location**.
-2. Enter a latitude and a longitude, for example `1.3508` and `103.8390`.
-3. Select **Add**.
+1. Select **Add Location**. A searchable list of Singapore's 2-hour forecast areas opens, such as _Ang Mo Kio_, _Bishan_ and _Tampines_.
+2. Type part of a name to narrow the list (_jurong_ finds Jurong East, Jurong Island and Jurong West). The search ignores case.
+3. Choose an area. The list closes and the form asks _Add &lt;area&gt;?_.
+4. Select **OK**, or press Enter, to add it. **Cancel** closes the form.
 
-The point must be inside Singapore: latitude 1.1 to 1.5, longitude 103.6 to 104.1. Anything outside is refused with a message. You can't add the same coordinates twice.
+The app saves the area's **centre point**. Areas already in your list are tagged **Saved**; choosing one says _&lt;area&gt; is already in your list. OK opens it._, and OK selects it instead of adding it again.
+
+With the keyboard: Up and Down move through the list, Enter chooses, and Escape clears the search (a second Escape closes the form). After choosing, Up, Down or Escape go back to the list.
+
+The list is loaded the first time you open the form. If it can't load, the form shows the reason and a **Try again** button.
+
+:::note
+Exact coordinates can no longer be typed in the app. The API still accepts any point in Singapore; see [`POST /api/locations`](/reference/api/#post-apilocations).
+:::
 
 The new location is saved and its weather is fetched straight away, which can take a few seconds. If the weather can't be fetched, the location is still saved and a banner says _Location added, but weather could not load_. Refresh it later.
 

@@ -190,7 +190,18 @@ export interface SavedForecast {
   valid_period_text: string | null;
 }
 
+/** How long the area list from an earlier 2-hour forecast may be reused by `getForecastAreas()`. */
+export const FORECAST_AREA_REUSE_MS = 24 * 60 * 60 * 1000;
+
+/** True for the provider error a 429 (rate limit) produces, after its retries ran out. */
+export function isRateLimitError(error: unknown): boolean {
+  return error instanceof WeatherProviderError && error.message.includes('429');
+}
+
 export class SingaporeWeatherClient {
+  // The area list from the last 2-hour forecast this client fetched, by any caller.
+  private lastAreas: { areas: ForecastArea[]; at: number } | null = null;
+
   constructor(
     private readonly options: {
       baseUrl?: string;
@@ -198,8 +209,14 @@ export class SingaporeWeatherClient {
       timeoutMs?: number;
       userAgent?: string;
       rateLimitWaitMs?: number;
+      /** Clock for reusing the area list, in milliseconds; injectable for tests. */
+      now?: () => number;
     } = {}
   ) {}
+
+  private now(): number {
+    return (this.options.now ?? Date.now)();
+  }
 
   /**
    * `previous` is the location's saved weather. If the 2-hour forecast call fails, its area,
@@ -299,11 +316,30 @@ export class SingaporeWeatherClient {
   }
 
   async fetchLatestForecastPayload(): Promise<ForecastPayload> {
-    return this.fetchJson(`${this.apiBaseUrl()}/v2/real-time/api/two-hr-forecast`);
+    const payload = await this.fetchJson<ForecastPayload>(
+      `${this.apiBaseUrl()}/v2/real-time/api/two-hr-forecast`
+    );
+    this.rememberAreas(payload);
+    return payload;
   }
 
-  /** The forecast areas (name and centre point), from the 2-hour forecast's area metadata. */
+  // Every refresh already downloads the 2-hour forecast, whose area metadata is the area list.
+  // Keeping it lets getForecastAreas() skip its own call, which under the keyless rate limit
+  // could otherwise get HTTP 429 while stale locations are being refreshed.
+  private rememberAreas(payload: ForecastPayload): void {
+    if (payload.code !== undefined && payload.code !== 0) return;
+    const areas = forecastAreasFromMetadata((payload.data ?? payload).area_metadata ?? []);
+    if (areas.length > 0) this.lastAreas = { areas, at: this.now() };
+  }
+
+  /**
+   * The forecast areas (name and centre point), from the 2-hour forecast's area metadata. Reuses
+   * the list from any 2-hour forecast fetched in the last {@link FORECAST_AREA_REUSE_MS}.
+   */
   async getForecastAreas(): Promise<ForecastArea[]> {
+    if (this.lastAreas && this.now() - this.lastAreas.at < FORECAST_AREA_REUSE_MS) {
+      return this.lastAreas.areas;
+    }
     const payload = await this.fetchLatestForecastPayload();
     if (payload.code !== undefined && payload.code !== 0) {
       throw new WeatherProviderError(payload.errorMsg ?? 'Weather provider returned an error');
@@ -492,8 +528,7 @@ export class SingaporeWeatherClient {
       try {
         return await this.fetchJsonOnce<T>(url);
       } catch (error) {
-        const rateLimited = error instanceof WeatherProviderError && error.message.includes('429');
-        if (!rateLimited || attempt >= maxAttempts) throw error;
+        if (!isRateLimitError(error) || attempt >= maxAttempts) throw error;
         await new Promise((resolve) => setTimeout(resolve, waitMs));
       }
     }

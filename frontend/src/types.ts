@@ -55,6 +55,9 @@ export interface NearestArea extends Coordinates {
   name: string;
 }
 
+/** A Singapore forecast area: its name and centre point, as `GET /api/areas` returns it. */
+export type ForecastArea = NearestArea;
+
 export interface StoreValue {
   locations: Location[];
   selectedId: number | null;
@@ -65,7 +68,17 @@ export interface StoreValue {
   clearError: () => void;
   select: (id: number | null) => void;
   setAdding: (isAdding: boolean) => void;
-  create: (payload: CreateLocationPayload) => Promise<void>;
+  /**
+   * Picks an area in the add form: selects the saved location for it (matched by name, or a 409
+   * on add) with a note, or adds the area's centre point. Rejects on any other failure.
+   */
+  pickArea: (area: ForecastArea) => Promise<void>;
+  /** The forecast areas for the add form; null until loaded (fetched when the form first opens). */
+  areas: ForecastArea[] | null;
+  /** Why the area list could not load, if it failed. */
+  areasError: unknown;
+  /** Fetches the area list unless it is already loaded or loading. */
+  loadAreas: () => void;
   /** True while "Use my location" is running. */
   isLocating: boolean;
   /** A short neutral note (e.g. "Bishan is already in your list"); clears itself. */

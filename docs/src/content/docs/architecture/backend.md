@@ -18,7 +18,7 @@ flowchart TB
   Health -->|no| Logs{"POST /api/logs?"}
   Logs -->|yes| L["Frontend event<br/>written to the log"]
   Logs -->|no| Loc["Locations router<br/>/api/locations..."]
-  Loc --> Areas["Areas router<br/>/api/areas/nearest"]
+  Loc --> Areas["Areas router<br/>/api/areas..."]
   Areas --> Front{"Development?"}
   Front -->|yes| Vite["Vite middleware<br/>serves the React app"]
   Front -->|"no, production"| Static["frontend/dist<br/>and index.html fallback"]
@@ -41,7 +41,7 @@ flowchart TB
 | --------------------- | --------------------------------------------------------------------------------------------------------- |
 | `server.ts`           | `GET /health`, `POST /api/logs`                                                                           |
 | `routes/locations.ts` | `GET` and `POST /api/locations`, `GET` and `DELETE /api/locations/:id`, `POST /api/locations/:id/refresh` |
-| `routes/areas.ts`     | `POST /api/areas/nearest`                                                                                 |
+| `routes/areas.ts`     | `GET /api/areas`, `POST /api/areas/nearest`                                                               |
 
 The full contract is in the [HTTP API reference](/reference/api/).
 
@@ -84,7 +84,7 @@ The location is saved before the weather is fetched, so a data.gov.sg outage nev
 
 ### The forecast area cache
 
-`POST /api/areas/nearest` ("Use my location") needs the list of 2-hour forecast areas and their centre points. `routes/areas.ts` keeps that list in memory:
+`GET /api/areas` (the area picker) and `POST /api/areas/nearest` ("Use my location") both need the list of 2-hour forecast areas and their centre points. `routes/areas.ts` keeps one shared list in memory:
 
 ```mermaid
 stateDiagram-v2
@@ -102,8 +102,10 @@ stateDiagram-v2
 - **One fetch at a time.** Requests that arrive during a fetch wait for it rather than starting their own, which saves rate limit.
 - **Stale on error.** If a refetch fails, the old list keeps being used. An error only reaches the caller if no list has ever loaded.
 - **Per process.** A server restart empties the cache.
+- **Usually free.** The weather client keeps the area metadata of every 2-hour forecast it downloads, and every refresh downloads one, so `getForecastAreas()` reuses that list for up to 24 hours instead of making its own call. Before this, opening the picker while stale locations were refreshing could wait 21 seconds and fail with HTTP 429.
+- **Rate limit message.** If the list still fails because of the rate limit, both routes answer `502` with _data.gov.sg is busy right now. Try again in a few seconds._ instead of the raw HTTP 429 text.
 
-It's a `POST`, not a `GET` with a query string, because the request logger writes full URLs to `backend/logs/app.log`, and the user's position must not end up there.
+`/api/areas/nearest` is a `POST`, not a `GET` with a query string, because the request logger writes full URLs to `backend/logs/app.log`, and the user's position must not end up there.
 
 ## Errors
 

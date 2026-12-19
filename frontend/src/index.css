@@ -8,6 +8,18 @@ body,
   height: 100%;
 }
 
+/* Below sm the whole page scrolls (see Layout.tsx). Let the page grow with its content, so
+   browsers that ignore `background-attachment: fixed` (iOS Safari) still paint the background
+   all the way down. */
+@media (max-width: 639.98px) {
+  html,
+  body,
+  #root {
+    height: auto;
+    min-height: 100%;
+  }
+}
+
 :root,
 :root[data-theme='apple'] {
   color-scheme: dark;
@@ -161,6 +173,12 @@ input:focus-visible {
 [data-theme='clear-sky'] aside {
   border-color: var(--cs-line);
 }
+/* Typed text: an input's `placeholder:text-white/…` class also matches the faint
+   `text-white/…` rules above, which made typed text as faint as the placeholder. */
+[data-theme='clear-sky'] input[class*='text-white'] {
+  color: var(--cs-ink);
+}
+
 [data-theme='clear-sky'] input::placeholder {
   color: var(--cs-ink-faint);
 }
@@ -249,6 +267,13 @@ input:focus-visible {
 }
 [data-theme='midnight-observatory'] [class*='text-white/']:not([class*='text-white/9']) {
   color: rgba(199, 210, 254, 0.72);
+}
+
+/* Typed text: an input's `placeholder:text-white/…` class also matches the faint
+   `text-white/…` rule above, which made typed text as faint as the soft text. The extra `placeholder:` match
+   outranks that rule's `:not(…)`. */
+[data-theme='midnight-observatory'] input[class*='text-white'][class*='placeholder:'] {
+  color: #fff;
 }
 
 /* Cyan accents: section labels, primary button, focus ring. */

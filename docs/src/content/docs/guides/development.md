@@ -15,7 +15,7 @@ weather-starter/
 │       ├── server.ts         # Express app: routes, logging, Vite middleware or static files
 │       ├── routes/
 │       │   ├── locations.ts  # /api/locations endpoints
-│       │   └── areas.ts      # /api/areas/nearest and the forecast area cache
+│       │   └── areas.ts      # /api/areas, /api/areas/nearest and the forecast area cache
 │       ├── db.ts             # SQLite connection, migrations and data access
 │       ├── schema.ts         # Drizzle table definition and the WeatherSnapshot type
 │       ├── weather.ts        # data.gov.sg client
@@ -28,6 +28,7 @@ weather-starter/
 │       ├── api.ts            # fetch wrapper for /api
 │       ├── state/store.tsx   # All app state (React context)
 │       ├── myLocation.ts     # "Use my location" flow
+│       ├── areaPicker.ts     # Area picker search and "Saved" matching
 │       ├── weatherAge.ts     # When a saved reading counts as stale
 │       ├── theme.ts          # Theme list and useTheme()
 │       ├── adaptiveSky.ts    # Sky for the Adaptive Weather theme
@@ -55,6 +56,8 @@ Tests use Vitest and live next to the code as `*.test.ts` under `backend/src` an
 | `backend/src/routes/locations.test.ts` | The locations router                                                                  |
 | `backend/src/weather.test.ts`          | The data.gov.sg client: parsing, nearest station, area and region, retries, fallbacks |
 | `frontend/src/myLocation.test.ts`      | Every "Use my location" outcome                                                       |
+| `frontend/src/areaPicker.test.ts`      | Area search, saved-area matching and what choosing an area does                       |
+| `frontend/src/adaptiveSky.test.ts`     | The Adaptive Weather sky for each condition, day and night                            |
 | `frontend/src/weatherAge.test.ts`      | When a reading is stale                                                               |
 
 The tests share one SQLite file, so `vitest.config.ts` runs them one file at a time in forked processes. Don't turn on file parallelism. React components have no automated tests; there is no DOM testing library in the project.

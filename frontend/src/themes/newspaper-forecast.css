@@ -99,6 +99,12 @@
   border-color: var(--nf2-rule);
 }
 
+/* Typed text: an input's `placeholder:text-white/…` class also matches the faint
+   `text-white/…` rules above, which made typed text as faint as the placeholder. */
+[data-theme='newspaper-forecast'] input[class*='text-white'] {
+  color: var(--nf2-ink);
+}
+
 [data-theme='newspaper-forecast'] input::placeholder {
   color: var(--nf2-faint);
 }

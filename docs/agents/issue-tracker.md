@@ -10,6 +10,7 @@ Adapted by hand from the local-markdown template of `setup-matt-pocock-skills` (
 - The spec is `.scratch/<feature-slug>/spec.md`.
 - Implementation issues, if any, are one file per ticket: `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`.
 - Comments and follow-ups are appended at the bottom of the file under a `## Comments` heading.
+- Implementation plans are the exception: the `prd-to-plan` skill writes them to `./plans/<feature-slug>.md` at the repo root, as the skill says, and they are committed too. Use the same slug as the feature's `.scratch/` folder and link the spec from the plan, so the two stay paired (e.g. `.scratch/use-my-location/spec.md` and `plans/use-my-location.md`).
 
 ## When a skill says "publish to the issue tracker"
 

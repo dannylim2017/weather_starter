@@ -92,6 +92,12 @@
   font-weight: 700;
 }
 
+/* Typed text: an input's `placeholder:text-white/…` class also matches the faint
+   `text-white/…` rules above, which made typed text as faint as the placeholder. */
+[data-theme='swiss-minimal'] input[class*='text-white'] {
+  color: var(--sm-ink);
+}
+
 [data-theme='swiss-minimal'] input::placeholder {
   color: var(--sm-faint);
 }

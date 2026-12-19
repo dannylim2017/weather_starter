@@ -37,7 +37,7 @@ export function Hero() {
           <div className="text-center">
             <p className="text-2xl font-light text-white/85">Select a location</p>
             <p className="mt-2 text-sm text-white/60">
-              Add a Singapore coordinate from the sidebar to see its weather.
+              Add a Singapore area from the sidebar to see its weather.
             </p>
             {errorBanner && <div className="mx-auto mt-6 max-w-md text-left">{errorBanner}</div>}
           </div>
@@ -59,9 +59,11 @@ export function Hero() {
   const low = formatTemperature(selected.weather?.forecast_low_c);
 
   return (
-    <main className="flex-1 overflow-y-auto">
+    <main className="min-w-0 flex-1 sm:overflow-y-auto">
       <div className="mx-auto flex max-w-5xl flex-col gap-3 p-6 lg:p-8">
-        <header className="flex flex-col items-center pt-6 pb-2 text-center">
+        {/* Below lg the fixed Theme selector (top right) can sit over the centred header, so start
+            it lower; up to 60px tall in High Contrast. */}
+        <header className="flex flex-col items-center pt-12 pb-2 text-center lg:pt-6">
           {isHome && (
             <div className="mb-2 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">
               <LocationIcon className="h-3 w-3" />

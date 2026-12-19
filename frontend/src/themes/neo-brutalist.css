@@ -22,6 +22,12 @@
   color: rgba(17, 17, 17, 0.75);
 }
 
+/* Typed text: an input's `placeholder:text-white/…` class also matches the faint
+   `text-white/…` rule above, which made typed text as faint as the soft text. */
+[data-theme='neo-brutalist'] input[class*='text-white'] {
+  color: var(--nb-ink);
+}
+
 [data-theme='neo-brutalist'] h1,
 [data-theme='neo-brutalist'] [class*='text-[6.5rem]'] {
   font-family: 'Archivo Black', 'Space Mono', sans-serif;
@@ -81,6 +87,14 @@
 [data-theme='neo-brutalist'] aside[class] {
   background-color: var(--nb-blue);
   border-right: 4px solid var(--nb-ink);
+}
+
+/* Below sm the sidebar is stacked on top of the weather (see Layout.tsx): rule it off below. */
+@media (max-width: 639.98px) {
+  [data-theme='neo-brutalist'] aside[class] {
+    border-right: 0;
+    border-bottom: 4px solid var(--nb-ink);
+  }
 }
 
 [data-theme='neo-brutalist'] [class*='uppercase'] {

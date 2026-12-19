@@ -1,4 +1,10 @@
-import type { Coordinates, CreateLocationPayload, Location, NearestArea } from './types';
+import type {
+  Coordinates,
+  CreateLocationPayload,
+  ForecastArea,
+  Location,
+  NearestArea,
+} from './types';
 
 const API_BASE = '/api';
 
@@ -40,6 +46,9 @@ export const listLocations = () => request<LocationsResponse>('/locations');
 
 export const createLocation = (payload: CreateLocationPayload) =>
   request<Location>('/locations', { method: 'POST', body: JSON.stringify(payload) });
+
+/** Every forecast area's name and centre point (served from the backend's 24-hour cache). */
+export const listAreas = () => request<ForecastArea[]>('/areas');
 
 /** The nearest forecast area's name and centre point. POST keeps the position out of URL logs. */
 export const findNearestArea = (position: Coordinates) =>
