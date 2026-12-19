@@ -62,14 +62,17 @@ npm run db:migrate  # Apply Drizzle migrations to backend/weather.db
 
 ## API
 
-| Method | Endpoint                     | Description                                                     |
-| ------ | ---------------------------- | --------------------------------------------------------------- |
-| `GET`  | `/health`                    | Health check                                                    |
-| `GET`  | `/api/locations`             | List all locations                                              |
-| `POST` | `/api/locations`             | Create a location                                               |
-| `GET`  | `/api/locations/:id`         | Get a single location                                           |
-| `POST` | `/api/locations/:id/refresh` | Refresh weather for a location                                  |
-| `POST` | `/api/areas/nearest`         | Nearest forecast area to a position (used by "Use my location") |
+| Method | Endpoint                     | Description                                                           |
+| ------ | ---------------------------- | --------------------------------------------------------------------- |
+| `GET`  | `/health`                    | Health check                                                          |
+| `GET`  | `/api/locations`             | List all locations                                                    |
+| `POST` | `/api/locations`             | Create a location                                                     |
+| `GET`  | `/api/locations/:id`         | Get a single location                                                 |
+| `POST` | `/api/locations/:id/refresh` | Refresh weather for a location                                        |
+| `GET`  | `/api/areas`                 | Every forecast area's name and centre point (used by the area picker) |
+| `POST` | `/api/areas/nearest`         | Nearest forecast area to a position (used by "Use my location")       |
+
+`GET /api/areas` returns every 2-hour-forecast area as `[{ "name", "latitude", "longitude" }]` (the area's centre point), from the same 24-hour area cache as `POST /api/areas/nearest`; 502 when data.gov.sg is down and the list has never loaded. The add-location form's area picker loads it the first time the form opens.
 
 `POST /api/areas/nearest` takes `{ "latitude", "longitude" }` and returns the nearest 2-hour-forecast area's name and centre point, `{ "name", "latitude", "longitude" }`. It saves nothing. 422 when the coordinates are missing or not numbers, or with `"You appear to be outside Singapore"` outside latitude 1.1–1.5 / longitude 103.6–104.1; 502 when data.gov.sg is down and the area list has never loaded. The area list is cached in memory for 24 hours (an expired list is kept if the refetch fails). It is a POST so the user's position stays out of the request log, which records URLs.
 
@@ -112,7 +115,7 @@ weather-starter/
 │       ├── weather.ts                 # Singapore weather API client
 │       └── routes/
 │           ├── locations.ts           # Location endpoints
-│           ├── areas.ts               # Nearest forecast area endpoint + area cache
+│           ├── areas.ts               # Area list + nearest-area endpoints, shared area cache
 │           └── locations.test.ts      # Location API tests
 ├── frontend/
 │   ├── index.html
@@ -125,6 +128,7 @@ weather-starter/
 │       ├── App.tsx
 │       ├── api.ts
 │       ├── myLocation.ts              # "Use my location" flow (geolocation → nearest area → add)
+│       ├── areaPicker.ts              # Area picker: search, "Saved" matching, pick outcome
 │       ├── state/
 │       ├── components/
 │       └── index.css
@@ -194,6 +198,8 @@ Add a "Use my location" button that detects the user's position, finds the neare
 | Frontend | New button in `AddLocationForm.tsx` using the Geolocation API. Auto-refresh on add. |
 
 ### 3. Singapore area picker
+
+**Done** (spec: `.scratch/area-picker/spec.md`, plan: `plans/area-picker.md`). The add-location form is a searchable area picker (a WAI-ARIA combobox) instead of latitude/longitude inputs. Picking an area saves its centre point through the unchanged `POST /api/locations`; areas already in the list are marked "Saved" and picking one selects it. The list comes from the new `GET /api/areas`.
 
 Replace the manual lat/lon inputs with a searchable dropdown. The 2-hour forecast response includes `area_metadata` with area names and coordinates.
 

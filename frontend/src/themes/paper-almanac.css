@@ -90,6 +90,12 @@
   border-color: var(--pa-line);
 }
 
+/* Typed text: an input's `placeholder:text-white/…` class also matches the faint
+   `text-white/…` rules above, which made typed text as faint as the placeholder. */
+[data-theme='paper-almanac'] input[class*='text-white'] {
+  color: var(--pa-ink);
+}
+
 [data-theme='paper-almanac'] input::placeholder {
   color: var(--pa-faint);
 }

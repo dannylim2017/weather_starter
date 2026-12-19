@@ -122,9 +122,11 @@ The area list is fetched the first time the form opens and kept in the store for
 
 Finish the feature. The existing `location_create_submitted`, `location_created` and `location_create_failed` events gain `source: 'picker'` and `area: '<name>'` when the add comes from the picker, and picking a saved area logs a new `location_picker_existing` event with the area name. Run the full browser check across themes and fix any styling gaps with small, scoped theme CSS changes that follow the rules in `AGENTS.md` (Themes). Then record the work: `docs/DECISIONS.md` #13 (the area picker replaces coordinate entry; the list comes from `GET /api/areas` and the shared area cache), README Feature Task 3 marked done as Task 2 is and `GET /api/areas` documented in the API section, the spec's `Status:` set to done, and `docs/STATUS.md` updated.
 
+**Status:** done 2026-12-19 on `feat/area-picker`. The theme check also found that 7 themes drew typed input text as faint as the placeholder (an old clash, see `docs/STATUS.md`), fixed with one scoped rule per theme.
+
 ### Acceptance criteria
 
-- [ ] Picking a new area logs the create events with `source` and `area`; picking a saved area logs `location_picker_existing` with the area name.
-- [ ] Screenshots in Apple, Paper Almanac, Storm Front and High Contrast: the list, the highlight, the "Saved" tag, "No areas match" and the load-failure state all read correctly.
-- [ ] `npm test` passes, `npm run lint` is clean, `npx tsc --noEmit -p frontend` is clean.
-- [ ] `docs/DECISIONS.md`, README, the spec's status and `docs/STATUS.md` are updated.
+- [x] Picking a new area logs the create events with `source` and `area`; picking a saved area logs `location_picker_existing` with the area name.
+- [x] Screenshots in Apple, Paper Almanac, Storm Front and High Contrast: the list, the highlight, the "Saved" tag, "No areas match" and the load-failure state all read correctly.
+- [x] `npm test` passes, `npm run lint` is clean, `npx tsc --noEmit -p frontend` is clean.
+- [x] `docs/DECISIONS.md`, README, the spec's status and `docs/STATUS.md` are updated.

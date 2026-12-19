@@ -1,6 +1,6 @@
 # Spec: Singapore area picker
 
-Status: ready-for-agent
+Status: done (2026-12-19, branch `feat/area-picker`; see `docs/STATUS.md` and `plans/area-picker.md`)
 
 Source: `/grill-me` session on 2026-12-19 (14 decisions, all accepted as recommended), then `/to-spec`. README Feature Task 3. Test seams agreed in the grilling session (question 12).
 

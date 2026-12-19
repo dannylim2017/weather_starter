@@ -161,6 +161,12 @@ input:focus-visible {
 [data-theme='clear-sky'] aside {
   border-color: var(--cs-line);
 }
+/* Typed text: an input's `placeholder:text-white/…` class also matches the faint
+   `text-white/…` rules above, which made typed text as faint as the placeholder. */
+[data-theme='clear-sky'] input[class*='text-white'] {
+  color: var(--cs-ink);
+}
+
 [data-theme='clear-sky'] input::placeholder {
   color: var(--cs-ink-faint);
 }

@@ -133,11 +133,17 @@ export function StoreProvider({ children }: ProviderProps) {
   })();
 
   // Selects the location that already stands for an area, closes the form and says so.
+  // `match` says how it was found: by area name, or by a 409 on add (a location at that point).
   const showExisting = useCallback(
-    (location: Location | null, area: ForecastArea) => {
+    (location: Location | null, area: ForecastArea, match: 'name' | 'conflict') => {
       if (location) setSelectedId(location.id);
       setIsAdding(false);
       showNotice(alreadySavedMessage(area.name));
+      logInteraction('location_picker_existing', {
+        area: area.name,
+        locationId: location?.id,
+        match,
+      });
     },
     [showNotice]
   );
@@ -150,12 +156,14 @@ export function StoreProvider({ children }: ProviderProps) {
       setError(null);
       const outcome = pickOutcome(area, locations);
       if (outcome.kind === 'already_saved') {
-        showExisting(outcome.location, area);
+        showExisting(outcome.location, area, 'name');
         return;
       }
 
       const payload = { latitude: area.latitude, longitude: area.longitude };
-      logInteraction('location_create_submitted', payload);
+      // The coordinates are the area's centre, not anyone's position, so they can be logged.
+      const source = { source: 'picker', area: area.name };
+      logInteraction('location_create_submitted', { ...payload, ...source });
       try {
         const created = await createLocation(payload);
         const next = await load();
@@ -171,11 +179,13 @@ export function StoreProvider({ children }: ProviderProps) {
           locationId: targetId,
           latitude: created.latitude,
           longitude: created.longitude,
+          ...source,
         });
       } catch (err) {
         logInteraction('location_create_failed', {
           latitude: payload.latitude,
           longitude: payload.longitude,
+          ...source,
           error: err instanceof Error ? err.message : 'Unknown error',
         });
         // 409: a location already sits at this exact point (e.g. one whose area name is empty),
@@ -185,7 +195,7 @@ export function StoreProvider({ children }: ProviderProps) {
           const existing =
             next.find((l) => l.latitude === area.latitude && l.longitude === area.longitude) ??
             null;
-          showExisting(existing, area);
+          showExisting(existing, area, 'conflict');
           return;
         }
         setError(err);

@@ -91,6 +91,12 @@
   border-color: var(--sw-line);
 }
 
+/* Typed text: an input's `placeholder:text-white/…` class also matches the faint
+   `text-white/…` rules above, which made typed text as faint as the placeholder. */
+[data-theme='solarized-warm'] input[class*='text-white'] {
+  color: var(--sw-strong);
+}
+
 [data-theme='solarized-warm'] input::placeholder {
   color: var(--sw-faint);
 }
