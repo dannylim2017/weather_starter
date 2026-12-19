@@ -61,7 +61,9 @@ export function Hero() {
   return (
     <main className="flex-1 overflow-y-auto">
       <div className="mx-auto flex max-w-5xl flex-col gap-3 p-6 lg:p-8">
-        <header className="flex flex-col items-center pt-6 pb-2 text-center">
+        {/* Below lg the fixed Theme selector (top right) can sit over the centred header, so start
+            it lower; up to 60px tall in High Contrast. */}
+        <header className="flex flex-col items-center pt-12 pb-2 text-center lg:pt-6">
           {isHome && (
             <div className="mb-2 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">
               <LocationIcon className="h-3 w-3" />

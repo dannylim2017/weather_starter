@@ -77,6 +77,13 @@
   color: rgba(255, 238, 215, 0.76);
 }
 
+/* Typed text: an input's `placeholder:text-white/…` class also matches the faint
+   `text-white/…` rule above, which made typed text as faint as the soft text. The extra `placeholder:` match
+   outranks that rule's `:not(…)`. */
+[data-theme='tropical-sunset'] input[class*='text-white'][class*='placeholder:'] {
+  color: #fff;
+}
+
 [data-theme='tropical-sunset'] [class*='bg-white/90'] {
   background-image: linear-gradient(120deg, var(--ts-gold), var(--ts-coral) 60%, var(--ts-magenta));
   background-color: var(--ts-coral);

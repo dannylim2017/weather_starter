@@ -257,6 +257,13 @@ input:focus-visible {
   color: rgba(199, 210, 254, 0.72);
 }
 
+/* Typed text: an input's `placeholder:text-white/…` class also matches the faint
+   `text-white/…` rule above, which made typed text as faint as the soft text. The extra `placeholder:` match
+   outranks that rule's `:not(…)`. */
+[data-theme='midnight-observatory'] input[class*='text-white'][class*='placeholder:'] {
+  color: #fff;
+}
+
 /* Cyan accents: section labels, primary button, focus ring. */
 [data-theme='midnight-observatory'] [class*='uppercase'][class*='tracking'] {
   color: var(--mo-cyan);

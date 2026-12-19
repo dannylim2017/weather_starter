@@ -67,11 +67,15 @@ export function TenDayForecast({ weather }: TenDayForecastProps) {
           days.map((day, index) => {
             const offsets = barOffsets(day, range);
             return (
+              // Fixed columns (5rem, 2rem, 3rem, 3rem) overflowed a narrow card and cut off the
+              // high temperature; now the bar gives way first, then the day label.
               <li
                 key={day.date}
-                className="grid grid-cols-[5rem_2rem_3rem_1fr_3rem] items-center gap-3 px-4 py-3 text-sm"
+                className="grid grid-cols-[minmax(2.5rem,5rem)_minmax(1.25rem,2rem)_minmax(2rem,3rem)_minmax(0,1fr)_minmax(2rem,3rem)] items-center gap-3 px-4 py-3 text-sm"
               >
-                <span className="font-medium text-white/95">{labelForDate(day.date, index)}</span>
+                <span className="truncate font-medium text-white/95">
+                  {labelForDate(day.date, index)}
+                </span>
                 <WeatherIcon forecast={day.forecast} className="h-5 w-5" />
                 <span className="tabular-nums text-white/60">
                   {formatTemperature(day.temperature_low_c)}

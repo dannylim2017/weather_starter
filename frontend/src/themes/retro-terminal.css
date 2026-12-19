@@ -25,6 +25,12 @@
   color: var(--rt-dim);
 }
 
+/* Typed text: an input's `placeholder:text-white/…` class also matches the faint
+   `text-white/…` rule above, which made typed text as faint as the soft text. */
+[data-theme='retro-terminal'] input[class*='text-white'] {
+  color: var(--rt-green);
+}
+
 [data-theme='retro-terminal'] [class*='rounded']:not(.map-pin__dot) {
   border-radius: 0 !important;
 }
