@@ -33,7 +33,7 @@ Tests run serially in forked processes (see `vitest.config.ts`); don't enable fi
 - `scripts/*.mjs` — dev/start/doctor/reset/link-skills helpers
 - `.agents/skills/` — project skills (committed); `.claude/launch.json` — preview launch configs (the only committed file under `.claude/`)
 - `docs/reference/` — cached, version-specific library docs from Context7 (see Library docs)
-- `docs/` is also the `docs` workspace: an Astro Starlight site (`astro.config.mjs`, `src/content.config.ts`). Site pages go in `docs/src/content/docs/` (Markdown/MDX); the other files in `docs/` (STATUS, DECISIONS, `agents/`, `reference/`) are not part of the site. `docs/.astro/` and `docs/dist/` are generated and ignored.
+- `docs/` is also the `docs` workspace: an Astro Starlight site (`astro.config.mjs`, `src/content.config.ts`). Site pages go in `docs/src/content/docs/` (Markdown/MDX); the other files in `docs/` (STATUS, DECISIONS, `agents/`, `reference/`) are not part of the site. `docs/.astro/` and `docs/dist/` are generated and ignored. ` ```mermaid ` fenced blocks render as diagrams (`astro-mermaid`, which must stay before `starlight()` in the config).
 
 ## Conventions
 
