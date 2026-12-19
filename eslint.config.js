@@ -44,7 +44,13 @@ export default defineConfig(
 
   // Backend, scripts and config files: Node.
   {
-    files: ['backend/**/*.ts', 'scripts/**/*.mjs', '*.{js,ts}', 'frontend/*.{js,ts}'],
+    files: [
+      'backend/**/*.ts',
+      'scripts/**/*.mjs',
+      '.agents/skills/*/scripts/**/*.mjs',
+      '*.{js,ts}',
+      'frontend/*.{js,ts}',
+    ],
     languageOptions: {
       globals: globals.node,
     },

@@ -71,7 +71,7 @@ All project skills live in `.agents/skills/` (committed): the ones from `mattpoc
 
 ### Issue tracker
 
-Local Markdown: specs and tickets are files under `.scratch/<feature>/`, committed with the code; nothing is posted to GitHub. See `docs/agents/issue-tracker.md`.
+Local Markdown: specs and tickets are files under `.scratch/<feature>/`, and `prd-to-plan` implementation plans are `plans/<feature>.md` (same slug), all committed with the code; nothing is posted to GitHub. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

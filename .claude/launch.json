@@ -10,7 +10,7 @@
     {
       "name": "direct",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["--watch", "--import", "tsx", "backend/src/server.ts"],
+      "runtimeArgs": ["--watch-path=backend/src", "--import", "tsx", "backend/src/server.ts"],
       "port": 3000
     }
   ]
