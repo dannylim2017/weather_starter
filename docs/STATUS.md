@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-18 (repo tidied for working from another PC; "Use my location" merged into `main`). Keep this short. Update it at the end of each work session.
+Last updated: 2026-12-19 (Starlight docs site set up with the template's example pages, on `chore/docs-site`). Keep this short. Update it at the end of each work session.
 
 ## Where things are
 
@@ -24,6 +24,8 @@ Last updated: 2026-12-18 (repo tidied for working from another PC; "Use my locat
 - **`chrome-devtools` Claude skill** (dev tooling): superseded on 2026-12-14 by the official Chrome DevTools plugin and **deleted** the same day, together with `config/mcporter.json` (see Recent changes). It was: `.claude/skills/chrome-devtools/SKILL.md`, calls the Chrome DevTools MCP server through MCPorter (`mcporter call chrome-devtools.<tool>`). The server is registered in `config/mcporter.json` (untracked, not gitignored). Checked on 2026-12-11 with MCPorter 0.18.0 and `chrome-devtools-mcp@latest`: navigate, snapshot, screenshot, network requests, console, new/close page and Lighthouse all work.
   - Differs from the course text on purpose: the current server needs `pageId` on every tool except `list_pages`/`new_page`, and only writes files inside the OS temp folder (a relative `filePath:"dashboard.png"` is refused). `allowed-tools` uses Claude Code's names, `Bash(mcporter:*), PowerShell(mcporter:*)`, not `shell`.
 
+- **Docs site** (Astro Starlight, set up 2026-12-19, committed on `chore/docs-site`, branched from `main`, not merged): the `docs` workspace in `docs/` (see `docs/DECISIONS.md` #13). `npm run docs` serves http://localhost:4321; `npm run build -w docs` builds to `docs/dist/`. No project documentation yet, on purpose (the user asked for the setup only): the pages are Starlight's starter template (Welcome splash with Houston, Example Guide, Example Reference), added after the user expected that welcome page; replace them when writing the docs. Checked: the welcome page and the guide page render in `agent-browser` (`shots/docs-home.png`, `shots/docs-guide.png`), all three pages answer 200; `astro build` builds 4 pages; `npx tsc --noEmit -p docs` clean. ESLint now ignores `docs/.astro/` (generated types) and lints `docs/*.{js,mjs,ts}` as Node code. A `docs` config was added to `.claude/launch.json`.
+
 ## Not themed yet
 
 Nothing left from the original 18-idea list. Add new ideas here.
@@ -37,6 +39,7 @@ Nothing left from the original 18-idea list. Add new ideas here.
 - Stale-refresh store logic has no automated test (no jsdom or testing-library installed). It was checked in the browser with a mocked API: stale locations are refreshed one at a time in order, fresh ones are skipped, and a failed refresh keeps the saved data. A bug where a later successful refresh cleared the "could not be updated" banner was found and fixed on 2026-12-03 (`load(keepError)` in `store.tsx`); re-checked in the browser with the failing location first, middle and last, and with no failure.
 - Adaptive Weather: the day-fair, rain, storm and night skies were checked by forcing `data-sky` by hand, because live data only gave day-cloud while testing. The condition-to-sky mapping (`skyFor`) has no unit test yet.
 - High Contrast: checked at 1280px wide; it looks cramped in a ~535px pane (large type). Not audited with a contrast checker or a screen reader, so the WCAG AAA claim is unverified.
+- Docs build (2026-12-19): one `npm run build -w docs` out of six crashed on exit with Windows code 3221226505 (0xC0000409) and no Astro error; the next five passed. Not investigated; rerun if it happens.
 - Google Fonts: all theme fonts load up front (about 20 families). Could load per theme.
 - Security review, 2026-12-11 (today's retry, cache branch, theme fix and dev tooling). App code: no issues. Open items, not changed:
   - The `chrome-devtools` skill's `allowed-tools: Bash(mcporter:*), PowerShell(mcporter:*)` pre-approves every `mcporter` command, including `call --stdio <any command>` and `--header` with env-var expansion. The user chose to keep it (course setup). Resolved 2026-12-14: the skill was deleted.
@@ -52,6 +55,9 @@ The same commit also holds changes the theme work did not make, which were alrea
 
 ## Next
 
+- Write the docs site pages in `docs/src/content/docs/`, replacing the template's example pages, Houston image (`docs/src/assets/houston.webp`) and sidebar in `docs/astro.config.mjs`; then set `site` there.
+- `chore/docs-site` and `feat/area-picker` both add DECISIONS #13 and edit STATUS: whichever merges into `main` second must renumber its decision (the area picker's are #13 and #14 on its branch) and merge STATUS by hand.
+
 0. Check "Use my location" with real browser geolocation (the agent check used a stub), including the "no position" and timeout messages.
 1. Review the weather/API changes that were committed with the themes (`DELETE /api/locations/:id`, `weather_error` on create). They were not made in the theme work and have not been reviewed beyond a read-through and tests.
 2. Add a unit test for `skyFor` in `adaptiveSky.ts`, and decide whether to build more theme ideas.
@@ -59,6 +65,7 @@ The same commit also holds changes the theme work did not make, which were alrea
 
 ## Recent changes
 
+- 2026-12-19: Astro Starlight docs site set up as the `docs` workspace (see Done, Docs site). Dependencies added to `docs/package.json`: `astro` 7.5.2, `@astrojs/starlight` 0.43.3, `cookie` 2.0.2 (build fix, DECISIONS #13), `sharp` 0.35.6 (image optimisation, as in the Starlight template). The install also patch-bumped a few shared packages in the lockfile (postcss 8.5.35, zod 4.6.7, nanoid 3.3.20, source-map-js, tinyexec); the app keeps Vite 7.3.6 (Astro has its own Vite 8). `npm audit`: 25 (2 critical, 1 high, 22 moderate), up from 20 because of `astro` → `svgo` → `css-what` (moderate). On `chore/docs-site` (from `main`): `npm test` 105 passed, lint, both type checks and the docs build clean.
 - 2026-12-18: tidied the repo so another PC can carry on from a fresh clone. The `library-docs` skill had been lost (never committed, no longer on this PC), so it was rewritten from the description in `AGENTS.md` and is now committed at `.agents/skills/library-docs/SKILL.md`; `sg-weather-api` is gone too and is marked so above. New `npm run skills:link` (`scripts/link-skills.mjs`) links every skill in `.agents/skills/` into `.claude/skills/` (`npx skills install` misses `prd-to-plan` and `library-docs`). `.gitignore` now ignores `.claude/*` except `.claude/launch.json`, which is committed with the `dev` config and the `direct` config that `AGENTS.md` already described but that did not exist. `direct` runs `node --watch --import tsx backend/src/server.ts`: started from the desktop app's preview launcher, the same thing through `npx tsx watch` hung with no output (like the earlier `npm run dev` hang below), while plain `node` came up at once on http://localhost:3000 (checked 2026-12-18). The `dev` config (through `npm`/Portless) was not re-tested from the launcher. `AGENTS.md` has a new "Setting up another PC" section. Pushed `main` and `feat/use-my-location` to `origin`.
 - 2026-12-17: built **"Use my location"** (README Feature Task 2) from `.scratch/use-my-location/spec.md` (asked to "implement the latest plan in /plans"; there was no `plans/` folder, and the user chose to build straight from the spec). Built on branch `feat/use-my-location`; on 2026-12-18 pushed to `origin` and then, at the user's request, fast-forwarded into `main` and pushed; the branch was then deleted locally and on `origin`.
   - Backend: new `POST /api/areas/nearest` (`backend/src/routes/areas.ts`): body `{latitude, longitude}` → nearest area `{name, latitude, longitude}` (its centre). 422 "latitude and longitude are required" / "You appear to be outside Singapore"; 502 with the provider message when no area list has ever loaded. In-memory area cache, 24 h, keeps the old list if a refetch fails, injectable clock (`createApp({ now })`). `WeatherClient` gained `getForecastAreas()`; `nearestForecastArea()` in `weather.ts` is now the one nearest-area calculation, also used by the weather snapshot; `isInSingapore()` holds the bounds for both routes. `createApp` builds one default weather client and passes it to both routers. `/api/locations*` behaviour unchanged.

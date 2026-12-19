@@ -50,6 +50,7 @@ http://weather-starter.localhost:1355
 
 ```bash
 npm run dev      # Start Express + Vite through Portless
+npm run docs     # Start the Astro Starlight docs site at http://localhost:4321
 npm run build    # Build the frontend and compile backend TypeScript
 npm run start    # Run the compiled production server
 npm test         # Run backend API tests
@@ -128,6 +129,12 @@ weather-starter/
 │       ├── state/
 │       ├── components/
 │       └── index.css
+├── docs/
+│   ├── package.json                   # `docs` workspace: Astro Starlight site
+│   ├── astro.config.mjs
+│   └── src/
+│       ├── content.config.ts
+│       └── content/docs/              # Site pages (Markdown/MDX)
 ├── scripts/
 │   ├── dev.mjs
 │   ├── start.mjs
