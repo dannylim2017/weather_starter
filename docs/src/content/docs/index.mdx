@@ -1,0 +1,61 @@
+---
+title: Weather Starter
+description: A small TypeScript app that tracks Singapore locations and the latest data.gov.sg weather for each one.
+template: splash
+hero:
+  tagline: Track Singapore locations and see the latest data.gov.sg weather for each one. Express and SQLite on the backend, React and Tailwind on the frontend, in one Node process.
+  actions:
+    - text: Get started
+      link: /guides/getting-started/
+      icon: right-arrow
+    - text: How it works
+      link: /architecture/overview/
+      icon: open-book
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## What it does
+
+<CardGrid>
+  <Card title="Saved locations" icon="list-format">
+    Pick a Singapore area from a searchable list or use your current position. Each location keeps
+    its last weather snapshot in a local SQLite database.
+  </Card>
+  <Card title="Live weather" icon="sun">
+    One refresh gathers the 2-hour nowcast, station readings, UV, air quality, and the 24-hour and
+    4-day forecasts from data.gov.sg.
+  </Card>
+  <Card title="Map" icon="seti:image">
+    Every saved location is a pin on an OpenStreetMap map, labelled with its current temperature.
+  </Card>
+  <Card title="Themes" icon="seti:css">
+    19 themes, including one that follows the selected location's weather and the time of day.
+  </Card>
+</CardGrid>
+
+## Find your way
+
+<CardGrid>
+  <LinkCard
+    title="Getting started"
+    href="/guides/getting-started/"
+    description="Install, run the app and the docs site."
+  />
+  <LinkCard
+    title="Using the app"
+    href="/guides/using-the-app/"
+    description="Add locations, refresh, the map and themes."
+  />
+  <LinkCard
+    title="Architecture overview"
+    href="/architecture/overview/"
+    description="How the pieces fit together, with diagrams."
+  />
+  <LinkCard
+    title="HTTP API"
+    href="/reference/api/"
+    description="Every endpoint, its request and response, and its errors."
+  />
+</CardGrid>

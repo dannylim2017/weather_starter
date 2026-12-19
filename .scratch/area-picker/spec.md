@@ -78,7 +78,7 @@ The "Add Location" form no longer asks for coordinates. Instead it shows a searc
   - **Load failed:** the provider's message in the existing red error box with a "Try again" button; "Cancel" still works, and "Use my location" is not affected.
 - **Activity events:** picking a new area goes through the existing create action, so `location_create_submitted`, `location_created` and `location_create_failed` still fire; they gain `source: 'picker'` and `area: '<name>'`. The coordinates they already carry are the area's centre, which is not private. Picking a saved area logs a new `location_picker_existing` event with the area name. Events go through the existing frontend log endpoint.
 - **Existing data:** no migration. Locations added earlier by typing coordinates keep their saved points and count as "Saved" when their area name matches. A location whose area name is empty (its forecast never loaded) can't be matched by name, so picking that area adds a separate entry at the centre, unless the coordinates are identical (then the 409 rule applies). A later refresh fills in the name.
-- **Docs, after building:** a `docs/DECISIONS.md` entry #13 ("The area picker replaces coordinate entry; the list comes from `GET /api/areas` and the shared area cache"), README Feature Task 3 marked done in the same way as Task 2 and the new endpoint documented in the API section, and `docs/STATUS.md` updated.
+- **Docs, after building:** a `docs/DECISIONS.md` entry #14 ("The area picker replaces coordinate entry; the list comes from `GET /api/areas` and the shared area cache"), README Feature Task 3 marked done in the same way as Task 2 and the new endpoint documented in the API section, and `docs/STATUS.md` updated.
 
 ## Testing Decisions
 

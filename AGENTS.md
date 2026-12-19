@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Singapore weather app: Express + SQLite (Drizzle) backend, React 18 + Vite + Tailwind frontend, one npm workspace (`backend`, `frontend`). Weather comes from data.gov.sg (no API key). See `README.md` for architecture, API and data flow.
+Singapore weather app: Express + SQLite (Drizzle) backend, React 18 + Vite + Tailwind frontend, Astro Starlight docs site, one npm workspace (`backend`, `frontend`, `docs`). Weather comes from data.gov.sg (no API key). See `README.md` for architecture, API and data flow.
 
 **Before you start:** read `docs/STATUS.md` (current state, known gaps) and `docs/DECISIONS.md` (why things are the way they are). **Before you finish:** update `docs/STATUS.md`.
 
@@ -9,6 +9,8 @@ Singapore weather app: Express + SQLite (Drizzle) backend, React 18 + Vite + Tai
 ```bash
 npm install
 npm run dev          # Express + Vite via Portless -> http://weather-starter.localhost:1355
+npm run docs         # Starlight docs dev server -> http://localhost:4321
+npm run build -w docs  # build the docs site to docs/dist/
 npm test             # Vitest, run once (backend/src and frontend/src *.test.ts)
 npm run build        # build frontend, compile backend
 npm run format       # Prettier, whole repo (config: .prettierrc.json)
@@ -31,6 +33,7 @@ Tests run serially in forked processes (see `vitest.config.ts`); don't enable fi
 - `scripts/*.mjs` — dev/start/doctor/reset/link-skills helpers
 - `.agents/skills/` — project skills (committed); `.claude/launch.json` — preview launch configs (the only committed file under `.claude/`)
 - `docs/reference/` — cached, version-specific library docs from Context7 (see Library docs)
+- `docs/` is also the `docs` workspace: an Astro Starlight site (`astro.config.mjs`, `src/content.config.ts`). Site pages go in `docs/src/content/docs/` (Markdown/MDX); the other files in `docs/` (STATUS, DECISIONS, `agents/`, `reference/`) are not part of the site. `docs/.astro/` and `docs/dist/` are generated and ignored. ` ```mermaid ` fenced blocks render as diagrams (`astro-mermaid`, which must stay before `starlight()` in the config). The pages describe the app's behaviour, architecture and API: update them when you change those.
 
 ## Conventions
 
