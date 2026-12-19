@@ -68,7 +68,11 @@ export interface StoreValue {
   clearError: () => void;
   select: (id: number | null) => void;
   setAdding: (isAdding: boolean) => void;
-  create: (payload: CreateLocationPayload) => Promise<void>;
+  /**
+   * Picks an area in the add form: selects the saved location for it (matched by name, or a 409
+   * on add) with a note, or adds the area's centre point. Rejects on any other failure.
+   */
+  pickArea: (area: ForecastArea) => Promise<void>;
   /** The forecast areas for the add form; null until loaded (fetched when the form first opens). */
   areas: ForecastArea[] | null;
   /** Why the area list could not load, if it failed. */

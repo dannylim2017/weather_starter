@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../state/store';
-import { filterAreas } from '../areaPicker';
+import { filterAreas, savedAreaNames } from '../areaPicker';
 import type { ForecastArea } from '../types';
 import { canUseGeolocation, MESSAGES } from '../myLocation';
 import { LocationIcon, PlusIcon } from './icons';
@@ -34,7 +34,7 @@ const FIELD_CLASSES =
 
 /** The open form. Its own component, so the search text and errors reset each time it opens. */
 function AreaPickerForm() {
-  const { setAdding, create, areas, areasError } = useStore();
+  const { setAdding, pickArea, areas, areasError, locations } = useStore();
   const [query, setQuery] = useState('');
   // The area being added, while its request runs.
   const [adding, setAddingArea] = useState<ForecastArea | null>(null);
@@ -47,16 +47,17 @@ function AreaPickerForm() {
   }, [areas]);
 
   const matches = areas ? filterAreas(areas, query) : [];
+  const saved = savedAreaNames(locations);
 
   const cancel = () => setAdding(false);
 
-  // Saves the area's centre point through the unchanged create-location API.
+  // A saved area selects its location; any other is added at its centre point.
   const pick = async (area: ForecastArea) => {
     if (adding) return;
     setAddingArea(area);
     setSubmitError(null);
     try {
-      await create({ latitude: area.latitude, longitude: area.longitude });
+      await pickArea(area);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Could not add location');
     } finally {
@@ -111,9 +112,14 @@ function AreaPickerForm() {
                   type="button"
                   onClick={() => void pick(area)}
                   disabled={adding !== null}
-                  className="w-full px-2.5 py-1.5 text-left text-sm text-white/85 hover:bg-white/[0.12] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left text-sm text-white/85 hover:bg-white/[0.12] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {area.name}
+                  <span className="min-w-0 truncate">{area.name}</span>
+                  {saved.has(area.name) && (
+                    <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/50">
+                      Saved
+                    </span>
+                  )}
                 </button>
               </li>
             ))

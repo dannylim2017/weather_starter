@@ -68,11 +68,13 @@ Turn the list into a searchable one. The form's input is labelled "Area" with th
 
 Areas already in the user's list carry a "Saved" tag on the right. Picking a saved area adds nothing: it selects the existing location, closes the form and shows "<name> is already in your list" in the existing notice (cleared after 5 seconds or on the next action), the same wording as "Use my location". If adding an unsaved-looking area returns 409 (a location already sits at that exact centre, for example one whose area name is empty), it is treated the same way. Existing saved locations are not touched; hand-entered locations count as saved when their area name matches. The marking and the pick decision live in the pure picker module.
 
+**Status:** done 2026-12-19 on `feat/area-picker`.
+
 ### Acceptance criteria
 
-- [ ] Unit tests (node): an area is marked saved when a saved location's area name matches, including a hand-entered location with that name; a location with an empty area name marks nothing; the pick outcome is "add" for an unsaved area and "already saved" with the right existing location for a saved one.
-- [ ] In the browser: a saved area shows "Saved"; picking it selects the existing location and shows the note, which clears itself; no duplicate appears.
-- [ ] A 409 from adding selects the location at those coordinates and shows the note instead of an error.
+- [x] Unit tests (node): an area is marked saved when a saved location's area name matches, including a hand-entered location with that name; a location with an empty area name marks nothing; the pick outcome is "add" for an unsaved area and "already saved" with the right existing location for a saved one.
+- [x] In the browser: a saved area shows "Saved"; picking it selects the existing location and shows the note, which clears itself; no duplicate appears.
+- [x] A 409 from adding selects the location at those coordinates and shows the note instead of an error.
 
 ---
 

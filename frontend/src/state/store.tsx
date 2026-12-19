@@ -7,15 +7,15 @@ import {
   refreshLocation,
   deleteLocation,
   logInteraction,
+  ApiError,
 } from '../api';
-import { addMyLocation as runAddMyLocation, browserPosition } from '../myLocation';
-import type {
-  CreateLocationPayload,
-  ForecastArea,
-  Location,
-  ProviderProps,
-  StoreValue,
-} from '../types';
+import { pickOutcome } from '../areaPicker';
+import {
+  addMyLocation as runAddMyLocation,
+  alreadySavedMessage,
+  browserPosition,
+} from '../myLocation';
+import type { ForecastArea, Location, ProviderProps, StoreValue } from '../types';
 import { isStale } from '../weatherAge';
 
 type RefreshTrigger = 'manual' | 'auto';
@@ -132,10 +132,29 @@ export function StoreProvider({ children }: ProviderProps) {
     return locations.some((l) => l.id === selectedId) ? selectedId : locations[0].id;
   })();
 
-  const create = useCallback(
-    async (payload: CreateLocationPayload) => {
+  // Selects the location that already stands for an area, closes the form and says so.
+  const showExisting = useCallback(
+    (location: Location | null, area: ForecastArea) => {
+      if (location) setSelectedId(location.id);
+      setIsAdding(false);
+      showNotice(alreadySavedMessage(area.name));
+    },
+    [showNotice]
+  );
+
+  // Picking an area from the add form: a saved area (matched by name) is selected, any other is
+  // added at its centre point through the unchanged create-location API.
+  const pickArea = useCallback(
+    async (area: ForecastArea) => {
       clearNotice();
       setError(null);
+      const outcome = pickOutcome(area, locations);
+      if (outcome.kind === 'already_saved') {
+        showExisting(outcome.location, area);
+        return;
+      }
+
+      const payload = { latitude: area.latitude, longitude: area.longitude };
       logInteraction('location_create_submitted', payload);
       try {
         const created = await createLocation(payload);
@@ -154,16 +173,26 @@ export function StoreProvider({ children }: ProviderProps) {
           longitude: created.longitude,
         });
       } catch (err) {
-        setError(err);
         logInteraction('location_create_failed', {
           latitude: payload.latitude,
           longitude: payload.longitude,
           error: err instanceof Error ? err.message : 'Unknown error',
         });
+        // 409: a location already sits at this exact point (e.g. one whose area name is empty),
+        // so treat it as already saved, as "Use my location" does (docs/DECISIONS.md #12).
+        if (err instanceof ApiError && err.status === 409) {
+          const next = await load();
+          const existing =
+            next.find((l) => l.latitude === area.latitude && l.longitude === area.longitude) ??
+            null;
+          showExisting(existing, area);
+          return;
+        }
+        setError(err);
         throw err;
       }
     },
-    [load, clearNotice]
+    [locations, load, clearNotice, showExisting]
   );
 
   // Activity events carry only the outcome and the area name, never coordinates.
@@ -260,7 +289,7 @@ export function StoreProvider({ children }: ProviderProps) {
         logInteraction('location_form_opened');
       }
     },
-    create,
+    pickArea,
     areas,
     areasError,
     loadAreas,
