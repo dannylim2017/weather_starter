@@ -72,7 +72,7 @@ npm run db:migrate  # Apply Drizzle migrations to backend/weather.db
 | `GET`  | `/api/areas`                 | Every forecast area's name and centre point (used by the area picker) |
 | `POST` | `/api/areas/nearest`         | Nearest forecast area to a position (used by "Use my location")       |
 
-`GET /api/areas` returns every 2-hour-forecast area as `[{ "name", "latitude", "longitude" }]` (the area's centre point), from the same 24-hour area cache as `POST /api/areas/nearest`; 502 when data.gov.sg is down and the list has never loaded. The add-location form's area picker loads it the first time the form opens.
+`GET /api/areas` returns every 2-hour-forecast area as `[{ "name", "latitude", "longitude" }]` (the area's centre point), from the same 24-hour area cache as `POST /api/areas/nearest` (filled from the 2-hour forecast a refresh already downloaded when there is one, so it usually costs no data.gov.sg call); 502 when data.gov.sg is down and the list has never loaded, with "data.gov.sg is busy right now. Try again in a few seconds." when the cause is the rate limit (both area routes). The add-location form's area picker loads it the first time the form opens.
 
 `POST /api/areas/nearest` takes `{ "latitude", "longitude" }` and returns the nearest 2-hour-forecast area's name and centre point, `{ "name", "latitude", "longitude" }`. It saves nothing. 422 when the coordinates are missing or not numbers, or with `"You appear to be outside Singapore"` outside latitude 1.1–1.5 / longitude 103.6–104.1; 502 when data.gov.sg is down and the area list has never loaded. The area list is cached in memory for 24 hours (an expired list is kept if the refetch fails). It is a POST so the user's position stays out of the request log, which records URLs.
 

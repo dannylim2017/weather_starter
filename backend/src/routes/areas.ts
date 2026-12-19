@@ -2,6 +2,7 @@ import type { Router } from 'express';
 import { Router as createRouter } from 'express';
 import {
   isInSingapore,
+  isRateLimitError,
   nearestForecastArea,
   WeatherProviderError,
   type ForecastArea,
@@ -10,6 +11,13 @@ import { logger } from '../logger.js';
 import type { WeatherClient } from './locations.js';
 
 export const AREA_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
+export const RATE_LIMIT_MESSAGE = 'data.gov.sg is busy right now. Try again in a few seconds.';
+
+/** The 502 message: a plain one for a rate limit, the provider's own for anything else. */
+function providerMessage(error: WeatherProviderError): string {
+  return isRateLimitError(error) ? RATE_LIMIT_MESSAGE : error.message;
+}
 
 interface AreasRouterOptions {
   weatherClient: Pick<WeatherClient, 'getForecastAreas'>;
@@ -80,7 +88,7 @@ export function createAreasRouter(options: AreasRouterOptions): Router {
       );
     } catch (error) {
       if (error instanceof WeatherProviderError) {
-        response.status(502).json({ detail: error.message });
+        response.status(502).json({ detail: providerMessage(error) });
         return;
       }
       next(error);
@@ -107,7 +115,7 @@ export function createAreasRouter(options: AreasRouterOptions): Router {
       response.json({ name: area.name, latitude: area.latitude, longitude: area.longitude });
     } catch (error) {
       if (error instanceof WeatherProviderError) {
-        response.status(502).json({ detail: error.message });
+        response.status(502).json({ detail: providerMessage(error) });
         return;
       }
       next(error);

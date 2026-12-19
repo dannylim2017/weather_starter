@@ -352,9 +352,17 @@ describe('backend API', () => {
     });
 
     it('GET /api/areas returns 502 with the provider message when no list has ever loaded', async () => {
+      areaFailure = new WeatherProviderError('Unable to reach weather provider');
+      const response = await listAreas().expect(502);
+      expect(response.body).toEqual({ detail: 'Unable to reach weather provider' });
+    });
+
+    it('GET /api/areas says data.gov.sg is busy when it is rate-limited', async () => {
       areaFailure = new WeatherProviderError('Weather provider rate limit reached (HTTP 429)');
       const response = await listAreas().expect(502);
-      expect(response.body).toEqual({ detail: 'Weather provider rate limit reached (HTTP 429)' });
+      expect(response.body).toEqual({
+        detail: 'data.gov.sg is busy right now. Try again in a few seconds.',
+      });
     });
 
     it('GET /api/areas returns 500 without details for an unexpected client error', async () => {
@@ -409,9 +417,17 @@ describe('backend API', () => {
     });
 
     it('returns 502 with the provider message when no area list has ever loaded', async () => {
+      areaFailure = new WeatherProviderError('Unable to reach weather provider');
+      const response = await nearest({ latitude: 1.35, longitude: 103.84 }).expect(502);
+      expect(response.body).toEqual({ detail: 'Unable to reach weather provider' });
+    });
+
+    it('says data.gov.sg is busy when the area list is rate-limited', async () => {
       areaFailure = new WeatherProviderError('Weather provider rate limit reached (HTTP 429)');
       const response = await nearest({ latitude: 1.35, longitude: 103.84 }).expect(502);
-      expect(response.body).toEqual({ detail: 'Weather provider rate limit reached (HTTP 429)' });
+      expect(response.body).toEqual({
+        detail: 'data.gov.sg is busy right now. Try again in a few seconds.',
+      });
     });
 
     it('returns 500 without details for an unexpected client error', async () => {
