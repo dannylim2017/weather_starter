@@ -199,7 +199,7 @@ Add a "Use my location" button that detects the user's position, finds the neare
 
 ### 3. Singapore area picker
 
-**Done** (spec: `.scratch/area-picker/spec.md`, plan: `plans/area-picker.md`). The add-location form is a searchable area picker (a WAI-ARIA combobox) instead of latitude/longitude inputs. Picking an area saves its centre point through the unchanged `POST /api/locations`; areas already in the list are marked "Saved" and picking one selects it. The list comes from the new `GET /api/areas`.
+**Done** (spec: `.scratch/area-picker/spec.md`, plan: `plans/area-picker.md`). The add-location form is a searchable area picker (a WAI-ARIA combobox) instead of latitude/longitude inputs. Choosing an area closes the list and shows OK; OK saves its centre point through the unchanged `POST /api/locations`. Areas already in the list are marked "Saved", and confirming one selects it. The list comes from the new `GET /api/areas`.
 
 Replace the manual lat/lon inputs with a searchable dropdown. The 2-hour forecast response includes `area_metadata` with area names and coordinates.
 

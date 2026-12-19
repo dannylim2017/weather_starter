@@ -40,6 +40,8 @@ function AreaPickerForm() {
   const [query, setQuery] = useState('');
   // Index of the highlighted option in `matches` (the WAI-ARIA combobox "active descendant").
   const [active, setActive] = useState(0);
+  // The chosen area, waiting for OK; choosing closes the list, typing reopens it.
+  const [selected, setSelected] = useState<ForecastArea | null>(null);
   // The area being added, while its request runs.
   const [adding, setAddingArea] = useState<ForecastArea | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -53,13 +55,19 @@ function AreaPickerForm() {
   const saved = savedAreaNames(locations);
   // The list can shrink under the highlight (e.g. a location is deleted), so keep it in range.
   const activeIndex = Math.min(active, matches.length - 1);
-  const expanded = matches.length > 0;
+  const expanded = !selected && matches.length > 0;
 
   // Focus the search box on open, as soon as the list arrives, and again after a failed add (it
   // is disabled while loading and while adding).
   useEffect(() => {
     if (areas && !adding) inputRef.current?.focus();
   }, [areas, adding]);
+
+  // After a choice the box holds the area's name; select it, so typing starts a new search
+  // instead of appending to the name.
+  useEffect(() => {
+    if (selected) inputRef.current?.select();
+  }, [selected]);
 
   // The search box is disabled when the list fails to load, so offer the keyboard "Try again".
   const listFailed = areasError !== null && areasError !== undefined;
@@ -80,11 +88,28 @@ function AreaPickerForm() {
   const search = (text: string) => {
     setQuery(text);
     setActive(0);
+    setSelected(null);
+  };
+
+  // Choosing an area only selects it: the list closes and OK confirms.
+  const choose = (area: ForecastArea) => {
+    if (adding) return;
+    setSelected(area);
+    setQuery(area.name);
+    setSubmitError(null);
+  };
+
+  // Back from a choice to the full list, with the chosen area highlighted.
+  const reopen = () => {
+    const index = areas ? filterAreas(areas, '').findIndex((a) => a.name === selected?.name) : 0;
+    search('');
+    setActive(Math.max(index, 0));
   };
 
   // A saved area selects its location; any other is added at its centre point.
-  const pick = async (area: ForecastArea) => {
-    if (adding) return;
+  const confirm = async () => {
+    const area = selected;
+    if (!area || adding) return;
     setAddingArea(area);
     setSubmitError(null);
     try {
@@ -100,19 +125,23 @@ function AreaPickerForm() {
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
-        setActive(Math.min(activeIndex + 1, matches.length - 1));
+        if (selected) reopen();
+        else setActive(Math.min(activeIndex + 1, matches.length - 1));
         break;
       case 'ArrowUp':
         event.preventDefault();
-        setActive(Math.max(activeIndex - 1, 0));
+        if (selected) reopen();
+        else setActive(Math.max(activeIndex - 1, 0));
         break;
       case 'Enter':
         event.preventDefault();
-        if (activeIndex >= 0) void pick(matches[activeIndex]);
+        if (selected) void confirm();
+        else if (activeIndex >= 0) choose(matches[activeIndex]);
         break;
       case 'Escape':
         event.preventDefault();
-        if (query) search('');
+        if (selected) reopen();
+        else if (query) search('');
         else cancel();
         break;
     }
@@ -173,7 +202,7 @@ function AreaPickerForm() {
           </button>
         </div>
       )}
-      {areas && !expanded && (
+      {areas && !selected && matches.length === 0 && (
         <p className="rounded-md border border-white/15 bg-white/10 px-2.5 py-1.5 text-sm text-white/60">
           {`No areas match '${query.trim()}'`}
         </p>
@@ -203,7 +232,7 @@ function AreaPickerForm() {
                 // Keep focus in the search box, so the keyboard keeps working after a click.
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseEnter={() => setActive(index)}
-                onClick={() => void pick(area)}
+                onClick={() => choose(area)}
                 className={`flex cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-sm text-white/85 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 ${
                   isActive ? 'bg-white/[0.14]' : ''
                 }`}
@@ -223,16 +252,34 @@ function AreaPickerForm() {
         </ul>
       )}
       <div className="flex items-center justify-between gap-2">
-        <p role="status" className="px-1 text-xs text-white/60">
-          {adding ? `Adding ${adding.name}…` : ''}
+        <p role="status" className="min-w-0 px-1 text-xs text-white/60">
+          {adding
+            ? `Adding ${adding.name}…`
+            : selected
+              ? saved.has(selected.name)
+                ? `${selected.name} is already in your list. OK opens it.`
+                : `Add ${selected.name}?`
+              : ''}
         </p>
-        <button
-          type="button"
-          onClick={cancel}
-          className="rounded-md px-2.5 py-1.5 text-xs font-medium text-white/70 hover:text-white"
-        >
-          Cancel
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={cancel}
+            className="rounded-md px-2.5 py-1.5 text-xs font-medium text-white/70 hover:text-white"
+          >
+            Cancel
+          </button>
+          {selected && (
+            <button
+              type="button"
+              onClick={() => void confirm()}
+              disabled={adding !== null}
+              className="rounded-md bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {adding ? 'Adding…' : 'OK'}
+            </button>
+          )}
+        </div>
       </div>
       {submitError && (
         <p className="rounded-md border border-red-300/30 bg-red-500/15 px-2.5 py-1.5 text-xs text-red-100">

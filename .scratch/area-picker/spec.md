@@ -116,3 +116,7 @@ The "Add Location" form no longer asks for coordinates. Instead it shows a searc
 - The 2-hour forecast lists about 47 areas; the exact count comes from data.gov.sg and is not hard-coded.
 - The 409-as-already-saved rule in Implementation Decisions was not a separate grilling question; it carries over `docs/DECISIONS.md` #12 so that the picker and "Use my location" treat duplicates the same way.
 - Work happens on branch `feat/area-picker`, committed when everything in "Done means" passes, and not pushed until the user has seen it working.
+
+## Comments
+
+- 2026-12-19, after the user tried the finished picker: **picking no longer adds straight away** (this replaces the "Picking an area" decision and user stories 8 and 12). Choosing an area (click, or Enter on the highlight) closes the list, puts the area's name in the search box (selected, so typing starts a new search) and shows "Add <name>?" (or "<name> is already in your list. OK opens it." for a saved area) with an OK button next to Cancel. OK, or Enter in the search box, confirms; then the add (or selecting the saved location) runs as before, with "Adding <name>…" and OK disabled meanwhile. Up/Down or Escape after a choice go back to the full list with the chosen area highlighted; typing replaces the choice. Recorded in `docs/DECISIONS.md` #13.
