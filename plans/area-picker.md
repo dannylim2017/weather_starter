@@ -86,11 +86,13 @@ Areas already in the user's list carry a "Saved" tag on the right. Picking a sav
 
 Make the control a proper WAI-ARIA combobox. The input has the combobox role and points at the listbox and the highlighted option; options are listbox options whose accessible name includes "Saved" where it applies. Up and Down move the highlight (the first match is highlighted after each change of the text) and keep it scrolled into view; Enter picks the highlighted area. Escape clears the text if there is any, otherwise cancels the form like "Cancel". While an area is being added, the input is disabled and shows "Adding <name>…", so it can't be picked twice.
 
+**Status:** done 2026-12-19 on `feat/area-picker`. Also: closing the form returns focus to "Add Location", and sidebar cards no longer shrink when the open form is tall (`shrink-0` on `SidebarCard`).
+
 ### Acceptance criteria
 
-- [ ] In the browser, without the mouse: open the form, type, move with the arrow keys, add with Enter; Escape clears, a second Escape closes the form.
-- [ ] The accessibility snapshot shows a combobox, a listbox with options, the active option, and "Saved" in a saved option's name.
-- [ ] "Adding <name>…" is shown and the input is disabled while the add runs; a second Enter during that time adds nothing.
+- [x] In the browser, without the mouse: open the form, type, move with the arrow keys, add with Enter; Escape clears, a second Escape closes the form.
+- [x] The accessibility snapshot shows a combobox, a listbox with options, the active option, and "Saved" in a saved option's name.
+- [x] "Adding <name>…" is shown and the input is disabled while the add runs; a second Enter during that time adds nothing.
 
 ---
 

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import { useStore } from '../state/store';
 import { filterAreas, savedAreaNames } from '../areaPicker';
 import type { ForecastArea } from '../types';
@@ -36,20 +37,42 @@ const FIELD_CLASSES =
 function AreaPickerForm() {
   const { setAdding, pickArea, areas, areasError, locations } = useStore();
   const [query, setQuery] = useState('');
+  // Index of the highlighted option in `matches` (the WAI-ARIA combobox "active descendant").
+  const [active, setActive] = useState(0);
   // The area being added, while its request runs.
   const [adding, setAddingArea] = useState<ForecastArea | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  // Focus the search box on open, or as soon as the list arrives (it is disabled until then).
-  useEffect(() => {
-    if (areas) inputRef.current?.focus();
-  }, [areas]);
+  const listRef = useRef<HTMLUListElement>(null);
+  const listId = useId();
+  const optionId = (index: number) => `${listId}-option-${index}`;
 
   const matches = areas ? filterAreas(areas, query) : [];
   const saved = savedAreaNames(locations);
+  // The list can shrink under the highlight (e.g. a location is deleted), so keep it in range.
+  const activeIndex = Math.min(active, matches.length - 1);
+  const expanded = matches.length > 0;
+
+  // Focus the search box on open, as soon as the list arrives, and again after a failed add (it
+  // is disabled while loading and while adding).
+  useEffect(() => {
+    if (areas && !adding) inputRef.current?.focus();
+  }, [areas, adding]);
+
+  // Keep the highlighted option visible when the arrow keys move past the scrolled part.
+  useEffect(() => {
+    if (activeIndex < 0) return;
+    listRef.current
+      ?.querySelector(`[data-index="${activeIndex}"]`)
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [activeIndex]);
 
   const cancel = () => setAdding(false);
+
+  const search = (text: string) => {
+    setQuery(text);
+    setActive(0);
+  };
 
   // A saved area selects its location; any other is added at its centre point.
   const pick = async (area: ForecastArea) => {
@@ -62,6 +85,28 @@ function AreaPickerForm() {
       setSubmitError(err instanceof Error ? err.message : 'Could not add location');
     } finally {
       setAddingArea(null);
+    }
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault();
+        setActive(Math.min(activeIndex + 1, matches.length - 1));
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        setActive(Math.max(activeIndex - 1, 0));
+        break;
+      case 'Enter':
+        event.preventDefault();
+        if (activeIndex >= 0) void pick(matches[activeIndex]);
+        break;
+      case 'Escape':
+        event.preventDefault();
+        if (query) search('');
+        else cancel();
+        break;
     }
   };
 
@@ -82,9 +127,17 @@ function AreaPickerForm() {
         <input
           ref={inputRef}
           type="text"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={expanded}
+          aria-controls={listId}
+          aria-activedescendant={expanded ? optionId(activeIndex) : undefined}
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={areas ? 'Search areas…' : 'Loading areas…'}
+          onChange={(e) => search(e.target.value)}
+          onKeyDown={onKeyDown}
+          placeholder={
+            adding ? `Adding ${adding.name}…` : areas ? 'Search areas…' : 'Loading areas…'
+          }
           disabled={!areas || adding !== null}
           autoComplete="off"
           spellCheck={false}
@@ -96,34 +149,53 @@ function AreaPickerForm() {
           {loadError}
         </p>
       )}
+      {areas && !expanded && (
+        <p className="rounded-md border border-white/15 bg-white/10 px-2.5 py-1.5 text-sm text-white/60">
+          {`No areas match '${query.trim()}'`}
+        </p>
+      )}
+      {/* Always rendered once loaded, so aria-controls points at an element even when empty. */}
       {areas && (
         <ul
+          ref={listRef}
+          id={listId}
+          role="listbox"
           aria-label="Areas"
+          hidden={!expanded}
           className="max-h-64 overflow-y-auto rounded-md border border-white/15 bg-white/10 py-1"
         >
-          {matches.length === 0 ? (
-            <li className="px-2.5 py-1.5 text-sm text-white/60">
-              {`No areas match '${query.trim()}'`}
-            </li>
-          ) : (
-            matches.map((area) => (
-              <li key={area.name}>
-                <button
-                  type="button"
-                  onClick={() => void pick(area)}
-                  disabled={adding !== null}
-                  className="flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left text-sm text-white/85 hover:bg-white/[0.12] disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <span className="min-w-0 truncate">{area.name}</span>
-                  {saved.has(area.name) && (
-                    <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/50">
-                      Saved
-                    </span>
-                  )}
-                </button>
+          {matches.map((area, index) => {
+            const isSaved = saved.has(area.name);
+            const isActive = index === activeIndex;
+            return (
+              <li
+                key={area.name}
+                id={optionId(index)}
+                data-index={index}
+                role="option"
+                aria-selected={isActive}
+                aria-disabled={adding !== null}
+                aria-label={isSaved ? `${area.name} (saved)` : area.name}
+                // Keep focus in the search box, so the keyboard keeps working after a click.
+                onMouseDown={(e) => e.preventDefault()}
+                onMouseEnter={() => setActive(index)}
+                onClick={() => void pick(area)}
+                className={`flex cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-sm text-white/85 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 ${
+                  isActive ? 'bg-white/[0.14]' : ''
+                }`}
+              >
+                <span className="min-w-0 truncate">{area.name}</span>
+                {isSaved && (
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/50"
+                  >
+                    Saved
+                  </span>
+                )}
               </li>
-            ))
-          )}
+            );
+          })}
         </ul>
       )}
       <div className="flex items-center justify-between gap-2">
@@ -149,12 +221,23 @@ function AreaPickerForm() {
 
 export function AddLocationForm() {
   const { isAdding, setAdding, notice } = useStore();
+  const addButtonRef = useRef<HTMLButtonElement>(null);
+  const wasAdding = useRef(isAdding);
+
+  // Closing the form removes the focused search box, which would drop focus onto the page; give
+  // it back to "Add Location" so keyboard users carry on from where they were.
+  useEffect(() => {
+    const focusLost = !document.activeElement || document.activeElement === document.body;
+    if (wasAdding.current && !isAdding && focusLost) addButtonRef.current?.focus();
+    wasAdding.current = isAdding;
+  }, [isAdding]);
 
   if (!isAdding) {
     return (
       <div className="grid gap-1.5">
         <div className="flex gap-2">
           <button
+            ref={addButtonRef}
             type="button"
             onClick={() => setAdding(true)}
             className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.07] px-3 py-2.5 text-sm font-medium text-white/85 backdrop-blur-xl hover:bg-white/[0.12]"
