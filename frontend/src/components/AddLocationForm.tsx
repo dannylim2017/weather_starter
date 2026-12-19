@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { useStore } from '../state/store';
+import { ApiError } from '../api';
 import { filterAreas, savedAreaNames } from '../areaPicker';
 import type { ForecastArea } from '../types';
 import { canUseGeolocation, MESSAGES } from '../myLocation';
@@ -35,7 +36,7 @@ const FIELD_CLASSES =
 
 /** The open form. Its own component, so the search text and errors reset each time it opens. */
 function AreaPickerForm() {
-  const { setAdding, pickArea, areas, areasError, locations } = useStore();
+  const { setAdding, pickArea, areas, areasError, loadAreas, locations } = useStore();
   const [query, setQuery] = useState('');
   // Index of the highlighted option in `matches` (the WAI-ARIA combobox "active descendant").
   const [active, setActive] = useState(0);
@@ -44,6 +45,7 @@ function AreaPickerForm() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const retryRef = useRef<HTMLButtonElement>(null);
   const listId = useId();
   const optionId = (index: number) => `${listId}-option-${index}`;
 
@@ -58,6 +60,12 @@ function AreaPickerForm() {
   useEffect(() => {
     if (areas && !adding) inputRef.current?.focus();
   }, [areas, adding]);
+
+  // The search box is disabled when the list fails to load, so offer the keyboard "Try again".
+  const listFailed = areasError !== null && areasError !== undefined;
+  useEffect(() => {
+    if (listFailed) retryRef.current?.focus();
+  }, [listFailed]);
 
   // Keep the highlighted option visible when the arrow keys move past the scrolled part.
   useEffect(() => {
@@ -110,10 +118,12 @@ function AreaPickerForm() {
     }
   };
 
+  // The server's message (e.g. the provider's, with a 502); a network failure's own message
+  // ("Failed to fetch") means nothing to users, so it gets a plain one.
   const loadError =
     areasError === null || areasError === undefined
       ? null
-      : areasError instanceof Error
+      : areasError instanceof ApiError
         ? areasError.message
         : 'Could not load the area list';
 
@@ -136,7 +146,13 @@ function AreaPickerForm() {
           onChange={(e) => search(e.target.value)}
           onKeyDown={onKeyDown}
           placeholder={
-            adding ? `Adding ${adding.name}…` : areas ? 'Search areas…' : 'Loading areas…'
+            adding
+              ? `Adding ${adding.name}…`
+              : areas
+                ? 'Search areas…'
+                : loadError
+                  ? 'Area list unavailable'
+                  : 'Loading areas…'
           }
           disabled={!areas || adding !== null}
           autoComplete="off"
@@ -145,9 +161,17 @@ function AreaPickerForm() {
         />
       </label>
       {loadError && (
-        <p className="rounded-md border border-red-300/30 bg-red-500/15 px-2.5 py-1.5 text-xs text-red-100">
-          {loadError}
-        </p>
+        <div className="flex items-center justify-between gap-2 rounded-md border border-red-300/30 bg-red-500/15 px-2.5 py-1.5 text-xs text-red-100">
+          <p className="min-w-0">{loadError}</p>
+          <button
+            ref={retryRef}
+            type="button"
+            onClick={loadAreas}
+            className="shrink-0 rounded px-1.5 py-0.5 font-semibold text-red-100 underline underline-offset-2 hover:no-underline"
+          >
+            Try again
+          </button>
+        </div>
       )}
       {areas && !expanded && (
         <p className="rounded-md border border-white/15 bg-white/10 px-2.5 py-1.5 text-sm text-white/60">

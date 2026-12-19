@@ -104,11 +104,13 @@ Make the control a proper WAI-ARIA combobox. The input has the combobox role and
 
 The area list is fetched the first time the form opens and kept in the store for the page session, so reopening the form is instant and users who never open it cause no extra data.gov.sg call. While the list loads, the input is disabled with the placeholder "Loading areas…". If the load fails, the provider's message appears in the form's existing red error box with a "Try again" button that fetches again; "Cancel" still closes the form, and "Use my location" keeps working.
 
+**Status:** done 2026-12-19 on `feat/area-picker` ("Loading areas…" itself went in with Phase 2). Also: a network failure shows "Could not load the area list" instead of the browser's "Failed to fetch", the placeholder reads "Area list unavailable" after a failure, and "Try again" gets focus.
+
 ### Acceptance criteria
 
-- [ ] No request to `GET /api/areas` is made until the form is first opened; reopening the form makes no further request.
-- [ ] "Loading areas…" shows while the request is pending.
-- [ ] With the area request failing (502), the error and "Try again" show; "Try again" fetches again and, once it succeeds, the list appears; "Cancel" and "Use my location" still work.
+- [x] No request to `GET /api/areas` is made until the form is first opened; reopening the form makes no further request.
+- [x] "Loading areas…" shows while the request is pending.
+- [x] With the area request failing (502), the error and "Try again" show; "Try again" fetches again and, once it succeeds, the list appears; "Cancel" and "Use my location" still work.
 
 ---
 
